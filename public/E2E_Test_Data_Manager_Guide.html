@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E2E Test Data Manager - User Guide & Comprehensive Documentation</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231a73e8'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>">
+  
+  <style>
+    :root {
+      --primary: #1a73e8;
+      --primary-hover: #1557b0;
+      --primary-light: #e8f0fe;
+      --text-main: #1f2937;
+      --text-muted: #4b5563;
+      --bg-canvas: #f8fafc;
+      --bg-card: #ffffff;
+      --border-color: #e2e8f0;
+      --accent-blue: #4285F4;
+      --accent-red: #EA4335;
+      --accent-yellow: #FBBC05;
+      --accent-green: #34A853;
+      --code-bg: #1e293b;
+      --code-text: #f8fafc;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    /* Google Accent Top Bar */
+    .google-bar {
+      height: 4px;
+      width: 100%;
+      display: flex;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .google-bar div { flex: 1; height: 100%; }
+    .bg-gblue { background-color: var(--accent-blue); }
+    .bg-gred { background-color: var(--accent-red); }
+    .bg-gyellow { background-color: var(--accent-yellow); }
+    .bg-ggreen { background-color: var(--accent-green); }
+
+    /* Layout Header */
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-color);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      position: sticky;
+      top: 4px;
+      z-index: 90;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #bfdbfe;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background: #ffffff;
+      color: var(--text-main);
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover { background: #f1f5f9; }
+    
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    /* Page Container */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 32px 24px;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 32px;
+    }
+
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+    }
+
+    .sidebar-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+      color: #94a3b8;
+      margin-bottom: 12px;
+    }
+
+    .nav-list { list-style: none; }
+    
+    .nav-item { margin-bottom: 4px; }
+    
+    .nav-link {
+      display: block;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-decoration: none;
+      border-radius: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .nav-sub-list {
+      list-style: none;
+      padding-left: 16px;
+      margin-top: 2px;
+      margin-bottom: 6px;
+    }
+
+    .nav-sub-link {
+      display: block;
+      padding: 4px 10px;
+      font-size: 11px;
+      color: #64748b;
+      text-decoration: none;
+      border-radius: 4px;
+    }
+
+    .nav-sub-link:hover {
+      color: var(--primary);
+      background: #f1f5f9;
+    }
+
+    /* Main Content Area */
+    .main-doc {
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    .doc-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .doc-card-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 2px solid #f1f5f9;
+      padding-bottom: 12px;
+    }
+
+    .doc-card-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 24px 0 12px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    p { margin-bottom: 12px; color: #334155; }
+
+    ul, ol {
+      margin-bottom: 16px;
+      padding-left: 20px;
+    }
+
+    li { margin-bottom: 6px; }
+
+    /* Feature Badge Grid */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin: 20px 0;
+    }
+
+    .feature-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .feature-box-title {
+      font-weight: 700;
+      font-size: 13px;
+      color: #0f172a;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .feature-box-desc {
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.5;
+    }
+
+    /* Embedded Screenshot Diagram Wrapper */
+    .screenshot-container {
+      margin: 20px 0;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+
+    .screenshot-caption {
+      background: #e2e8f0;
+      padding: 8px 16px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid #cbd5e1;
+    }
+
+    /* Key Badge */
+    .kbd {
+      background: #e2e8f0;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-family: monospace;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    /* Tag Pills */
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-right: 4px;
+    }
+    .pill-blue { background: #dbeafe; color: #1e40af; }
+    .pill-green { background: #dcfce7; color: #166534; }
+    .pill-amber { background: #fef3c7; color: #92400e; }
+    .pill-red { background: #fee2e2; color: #991b1b; }
+
+    /* Code Block */
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 16px;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      overflow-x: auto;
+      margin: 12px 0 16px 0;
+      line-height: 1.5;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* Storage Tier Comparison Table */
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin: 16px 0;
+    }
+
+    .doc-table th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .doc-table td {
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .doc-table tr:nth-child(even) { background: #f8fafc; }
+
+    /* Footer */
+    footer {
+      margin-top: 48px;
+      border-top: 1px solid var(--border-color);
+      padding: 24px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    /* Interactive Search Bar in Guide */
+    .guide-search {
+      width: 100%;
+      padding: 10px 16px;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 24px;
+      outline: none;
+      transition: all 0.2s ease;
+      background: #ffffff;
+    }
+    .guide-search:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26,115,232,0.15);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Google 4-Color Top Accent -->
+  <div class="google-bar">
+    <div class="bg-gblue"></div>
+    <div class="bg-gred"></div>
+    <div class="bg-gyellow"></div>
+    <div class="bg-ggreen"></div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+      </div>
+      <div>
+        <div class="brand-title">E2E Test Data Manager</div>
+        <div class="brand-subtitle">Complete Official User Guide & Technical Documentation</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <a href="javascript:window.print()" class="btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+        Print / Save as PDF
+      </a>
+      <a href="./E2E_Test_Data_Manager_Guide.html" download="E2E_Test_Data_Manager_Guide.html" class="btn btn-primary">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        Download HTML Document
+      </a>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Sticky Navigation Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-title">Table of Contents</div>
+      <ul class="nav-list">
+        <li class="nav-item">
+          <a href="#section-overview" class="nav-link active">1. Executive Overview</a>
+        </li>
+        <li class="nav-item">
+          <a href="#section-features" class="nav-link">2. All Features & Functionalities</a>
+          <ul class="nav-sub-list">
+            <li><a href="#feat-header" class="nav-sub-link">Header & Storage Sync</a></li>
+            <li><a href="#feat-notes" class="nav-sub-link">Quick Notes & Scratchpad</a></li>
+            <li><a href="#feat-toolbar" class="nav-sub-link">Toolbar & Search Filters</a></li>
+            <li><a href="#feat-cards" class="nav-sub-link">E2E Cards & Customer Table</a></li>
+            <li><a href="#feat-columns" class="nav-sub-link">Custom Column Management</a></li>
+            <li><a href="#feat-templates" class="nav-sub-link">Copy Templates ({TABLE})</a></li>
+            <li><a href="#feat-reports" class="nav-sub-link">Reports & Hours Summary</a></li>
+          </ul>
+        </li>
+        <li class="nav-item">
+          <a href="#section-navigations" class="nav-link">3. Navigations & UI Screenshots</a>
+          <ul class="nav-sub-list">
+            <li><a href="#nav-screen-1" class="nav-sub-link">Nav 1: Header & Storage Badge</a></li>
+            <li><a href="#nav-screen-2" class="nav-sub-link">Nav 2: Quick Notes & Workspace</a></li>
+            <li><a href="#nav-screen-3" class="nav-sub-link">Nav 3: Toolbar & Card List</a></li>
+            <li><a href="#nav-screen-4" class="nav-sub-link">Nav 4: Customer Table Editing</a></li>
+            <li><a href="#nav-screen-5" class="nav-sub-link">Nav 5: Settings & Column Config</a></li>
+            <li><a href="#nav-screen-6" class="nav-sub-link">Nav 6: Reports & Excel Export</a></li>
+          </ul>
+        </li>
+        <li class="nav-item">
+          <a href="#section-storage" class="nav-link">4. How Data is Saved</a>
+          <ul class="nav-sub-list">
+            <li><a href="#storage-idb" class="nav-sub-link">IndexedDB Client Cache</a></li>
+            <li><a href="#storage-fsaccess" class="nav-sub-link">File System Access API</a></li>
+            <li><a href="#storage-backup" class="nav-sub-link">JSON Import/Export & Recovery</a></li>
+          </ul>
+        </li>
+        <li class="nav-item">
+          <a href="#section-shortcuts" class="nav-link">5. Keyboard Shortcuts & FAQs</a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-doc">
+      
+      <!-- Search Input inside Guide -->
+      <input type="text" id="guideSearchInput" class="guide-search" placeholder="Search features, shortcuts, navigation steps, or storage details..." oninput="filterGuideSections(this.value)">
+
+      <!-- SECTION 1: EXECUTIVE OVERVIEW -->
+      <section id="section-overview" class="doc-card">
+        <h2 class="doc-card-title">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1a73e8" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+          1. Executive Overview
+        </h2>
+        <p class="doc-card-subtitle">
+          An intuitive, Google-themed End-to-End (E2E) Test Data Management System built for QA engineers, test automation leads, and software developers.
+        </p>
+
+        <p>
+          <strong>E2E Test Data Manager</strong> simplifies tracking, structuring, copying, and generating compliance-ready test data during manual and automated software verification cycles. The application offers a seamless blend of offline client-side execution, live JSON disk synchronization, customizable table columns, flexible Markdown copy templates, and built-in time tracking and reporting capabilities.
+        </p>
+
+        <div class="feature-grid">
+          <div class="feature-box">
+            <div class="feature-box-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1a73e8" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+              Dual-Tier Storage
+            </div>
+            <div class="feature-box-desc">
+              Automatic local persistence via browser <code>IndexedDB</code> plus real-time two-way synchronization to local disk JSON files via the File System Access API.
+            </div>
+          </div>
+
+          <div class="feature-box">
+            <div class="feature-box-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34A853" stroke-width="2"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+              Custom Reorderable Columns
+            </div>
+            <div class="feature-box-desc">
+              Add custom test fields, reorder column layouts, customize cell text alignments (Left, Center, Right), and set column-level output toggles.
+            </div>
+          </div>
+
+          <div class="feature-box">
+            <div class="feature-box-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#EA4335" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+              Custom Copy Templates
+            </div>
+            <div class="feature-box-desc">
+              Copy complete test record details formatted in Markdown with live variable substitution tags like <code>{E2E_ID}</code>, <code>{TABLE}</code>, and <code>{NOTES}</code>.
+            </div>
+          </div>
+
+          <div class="feature-box">
+            <div class="feature-box-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FBBC05" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+              Time Tracking & Reports
+            </div>
+            <div class="feature-box-desc">
+              Track hours spent on each test case, aggregate daily/weekly metrics, view status breakdowns, and export clean reports directly to Excel/CSV.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: ALL FEATURES AND FUNCTIONALITIES -->
+      <section id="section-features" class="doc-card">
+        <h2 class="doc-card-title">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1a73e8" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+          2. All Features & Functionalities
+        </h2>
+        <p class="doc-card-subtitle">
+          An in-depth guide covering every module, button, input field, and workflow available in the application.
+        </p>
+
+        <h3 id="feat-header">2.1 Header Bar & Live Storage Sync</h3>
+        <p>
+          The primary navigation header hosts key application status controls and quick tool triggers:
+        </p>
+        <ul>
+          <li><strong>Google 4-Color Accent Line:</strong> Indicates visual compliance with Google Material Design guidelines.</li>
+          <li><strong>Profile Name Badge:</strong> Displays the currently active tester or QA profile name configured in Settings.</li>
+          <li><strong>Live Sync Status Badge:</strong> Displays one of three states:
+            <ul>
+              <li><span class="pill pill-green">Synced (filename)</span>: Connected directly to a local JSON file via the File System Access API. All edits automatically sync to disk.</li>
+              <li><span class="pill pill-amber">Saved Locally</span>: Saved safely inside the browser's IndexedDB database cache.</li>
+              <li><span class="pill pill-red">Sync Error / Permission Needed</span>: User interaction required to grant read/write permission to the linked file.</li>
+            </ul>
+          </li>
+          <li><strong>Download Standalone .html:</strong> Downloads a standalone offline version of the entire application that runs directly in any browser without requiring internet access.</li>
+          <li><strong>Reports Trigger:</strong> Opens the Reports & Analytics modal dialog.</li>
+          <li><strong>Settings Trigger:</strong> Opens the Application Settings & Column Configurations modal.</li>
+        </ul>
+
+        <h3 id="feat-notes">2.2 Quick Notes Bar & Workspace Scratchpad</h3>
+        <p>
+          Located directly beneath the header, the Quick Notes section is divided into two productive columns:
+        </p>
+        <ul>
+          <li><strong>Left Column (Information Notes List):</strong> Contains quick-copy text snippets (e.g., test URLs, environment URLs, portals, credentials). Every snippet features a 1-click copy icon and auto-detects URLs with a direct "Open Link" trigger.</li>
+          <li><strong>Right Column (Workspace Scratchpad):</strong> A full-text multiline area for capturing persistent workspace scratchpad notes. Automatically saves on keypress into IndexedDB.</li>
+          <li><strong>Resizable Height Handle:</strong> Allows users to adjust the vertical height of the Quick Notes section from 45px up to 40vh.</li>
+        </ul>
+
+        <h3 id="feat-toolbar">2.3 Toolbar, Filters & Keyboard Shortcuts</h3>
+        <p>
+          The toolbar provides central management over test record creation and list filtering:
+        </p>
+        <ul>
+          <li><strong>+ Add E2E Record (<span class="kbd">Ctrl+N</span> / <span class="kbd">Cmd+N</span>):</strong> Instantly appends a new, empty test record card to the top of the list with today's date pre-selected.</li>
+          <li><strong>Expand All / Collapse All:</strong> Toggles the expanded/collapsed state of every record card simultaneously.</li>
+          <li><strong>Universal Search Input:</strong> Performs real-time fuzzy filtering across E2E ID, Info fields, Date, Notes, and all Customer Table cell values.</li>
+          <li><strong>Creation Date Filter:</strong> Filters the active view to display test records generated on a specific date.</li>
+          <li><strong>Clear Filters:</strong> Resets search terms and date filters back to the default view.</li>
+        </ul>
+
+        <h3 id="feat-cards">2.4 E2E Record Cards & Customer Table</h3>
+        <p>
+          Each E2E Record represents a distinct test scenario containing one or more customer data rows:
+        </p>
+        <ul>
+          <li><strong>Drag-and-Drop Sequence Reordering:</strong> Grab the drag handle icon on the left of any card header to reorder records visually.</li>
+          <li><strong>Record Attributes:</strong>
+            <ul>
+              <li><code>E2E ID</code>: Unique identifier for the test case or environment execution. Supports auto-link opening.</li>
+              <li><code>Info Field</code>: Secondary contextual information (e.g., scenario description, portal URL).</li>
+              <li><code>Date Picker</code>: Date associated with the test run. Automatically converted to <code>DD-MM-YYYY</code> format when copying templates.</li>
+              <li><code>Status Dropdown</code>: Configurable status pills with customizable background and text colors (e.g., <em>Open, In Progress, Passed, Failed, Blocked</em>).</li>
+              <li><code>Time Spent (Hrs)</code>: Number of hours devoted to this test run (supports up to 2 decimal places for accurate timesheet logs).</li>
+            </ul>
+          </li>
+          <li><strong>Customer Data Table:</strong>
+            <ul>
+              <li>Supports default columns (<em>Cust type, Cust Num, CVR/CPR, Address, Quote, LID/Phone No, Order No, TLO</em>) plus user-defined custom fields.</li>
+              <li><strong>Interactive Resizing:</strong> Drag column border handles to adjust widths in real-time.</li>
+              <li><strong>Cell Copy Buttons:</strong> Hover over any table cell to copy its value immediately to clipboard.</li>
+              <li><strong>Auto Link Detection:</strong> Any cell containing a valid URL displays an external link button to open the destination tab immediately.</li>
+              <li><strong>Row Actions:</strong> Add new customer row, duplicate row, and delete row controls.</li>
+            </ul>
+          </li>
+          <li><strong>Card Action Buttons:</strong>
+            <ul>
+              <li><code>Copy E2E</code>: Generates formatted text output matching the user's custom template.</li>
+              <li><code>Duplicate</code>: Clones the record structure with today's date and "Open" status.</li>
+              <li><code>Move Up/Down</code>: Adjust card position sequentially.</li>
+              <li><code>Delete</code>: Removes the test record card.</li>
+            </ul>
+          </li>
+        </ul>
+
+        <h3 id="feat-columns">2.5 Column Configurations & Management</h3>
+        <p>
+          Configurable via the <strong>Settings Modal &gt; Columns & Formatting</strong> tab:
+        </p>
+        <ul>
+          <li><strong>Reorder Columns:</strong> Use Move Up / Move Down controls to rearrange column ordering in the table layout.</li>
+          <li><strong>Column Display Name:</strong> Edit header display names without affecting raw data structure.</li>
+          <li><strong>Visibility Toggle:</strong> Show or hide specific columns from the screen layout.</li>
+          <li><strong>Cell Text Alignment:</strong> Select Left, Center, or Right alignment for each column's cell inputs.</li>
+          <li><strong>Copy Output Toggle (<span class="pill pill-green">Copy ON</span> / <span class="pill pill-amber">Copy OFF</span>):</strong> Explicitly include or exclude specific columns from the <code>{TABLE}</code> Markdown copy template output.</li>
+          <li><strong>Custom Fields:</strong> Add unlimited custom fields or delete user-created fields.</li>
+        </ul>
+
+        <h3 id="feat-templates">2.6 Copy Output Templates</h3>
+        <p>
+          Configurable via the <strong>Settings Modal &gt; Copy Template</strong> tab:
+        </p>
+        <p>
+          When clicking "Copy E2E" on any record, the system formats the card contents using a customizable text structure. Available variable tags include:
+        </p>
+        <pre><code>{E2E_ID}    - Substituted with the record's E2E ID
+{INFO}      - Substituted with the record's Info field
+{STATUS}    - Substituted with the record's current Status name
+{DATE}      - Substituted with formatted date (DD-MM-YYYY)
+{TABLE}     - Formatted Markdown table containing enabled columns and rows
+{NOTES}     - Substituted with the extra notes text
+{EXTRA_NOTES}- Alias for extra notes text</code></pre>
+        <p>
+          Includes a <strong>Template History</strong> manager to save, restore, and delete previously configured copy templates.
+        </p>
+
+        <h3 id="feat-reports">2.7 Reports, Time Tracking & Excel Export</h3>
+        <p>
+          Accessible by clicking the <strong>Reports</strong> button in the header bar:
+        </p>
+        <ul>
+          <li><strong>Filter Modes:</strong>
+            <ul>
+              <li><code>Daily Report</code>: Summarizes test activity for a selected calendar date.</li>
+              <li><code>Weekly Report</code>: Auto-calculates the Sunday-to-Saturday week boundary for any chosen date.</li>
+              <li><code>Custom Period</code>: Filters test records between start and end date ranges.</li>
+            </ul>
+          </li>
+          <li><strong>Hours Summary:</strong> Calculates total time spent (in hours) across all filtered test cases.</li>
+          <li><strong>Export Options:</strong>
+            <ul>
+              <li><code>Copy All</code>: Copies tab-separated report data ready for pasting into emails or Jira tickets.</li>
+              <li><code>Save as Excel</code>: Generates and downloads a clean UTF-8 BOM <code>.csv</code> spreadsheet containing all test records and time metrics.</li>
+            </ul>
+          </li>
+        </ul>
+      </section>
+
+      <!-- SECTION 3: NAVIGATIONS WITH SCREENSHOTS -->
+      <section id="section-navigations" class="doc-card">
+        <h2 class="doc-card-title">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1a73e8" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+          3. Navigations & UI Screenshots
+        </h2>
+        <p class="doc-card-subtitle">
+          Step-by-step visual map illustrating every navigation view and UI interface.
+        </p>
+
+        <!-- NAV 1: Header & Storage Badge -->
+        <div id="nav-screen-1">
+          <h3>3.1 Navigation View 1: Header Bar & Storage Sync Indicator</h3>
+          <p>
+            The header bar is located at the top of the application window. Click the <strong>Storage Sync Badge</strong> to establish or re-connect a local disk <code>.json</code> file.
+          </p>
+          
+          <div class="screenshot-container">
+            <svg viewBox="0 0 1000 120" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+              <!-- Top Accent -->
+              <rect x="0" y="0" width="250" height="4" fill="#4285F4"/>
+              <rect x="250" y="0" width="250" height="4" fill="#EA4335"/>
+              <rect x="500" y="0" width="250" height="4" fill="#FBBC05"/>
+              <rect x="750" y="0" width="250" height="4" fill="#34A853"/>
+              
+              <!-- Header Bar BG -->
+              <rect x="0" y="4" width="1000" height="116" fill="#ffffff"/>
+              <line x1="0" y1="119" x2="1000" y2="119" stroke="#e2e8f0" stroke-width="1"/>
+
+              <!-- Title Logo -->
+              <rect x="20" y="24" width="36" height="36" rx="8" fill="#e8f0fe" stroke="#bfdbfe"/>
+              <path d="M38 36 L30 48 L46 48 Z" fill="#1a73e8" opacity="0.3"/>
+              <text x="68" y="48" font-family="-apple-system, sans-serif" font-size="18" font-weight="700" fill="#0f172a">E2E Data Manager</text>
+
+              <!-- Profile Badge -->
+              <rect x="250" y="30" width="110" height="24" rx="12" fill="#f1f5f9" stroke="#cbd5e1"/>
+              <text x="262" y="46" font-family="-apple-system, sans-serif" font-size="11" fill="#475569">👤 Eswar Kumar</text>
+
+              <!-- Sync Badge -->
+              <rect x="370" y="30" width="170" height="24" rx="12" fill="#dcfce7" stroke="#86efac"/>
+              <text x="382" y="46" font-family="-apple-system, sans-serif" font-size="11" font-weight="600" fill="#166534">☁️ Synced (E2E_Data.json)</text>
+
+              <!-- Right Actions -->
+              <rect x="630" y="26" width="160" height="32" rx="8" fill="#e8f0fe" stroke="#bfdbfe"/>
+              <text x="642" y="46" font-family="-apple-system, sans-serif" font-size="11" font-weight="600" fill="#1a73e8">📥 Download Standalone .html</text>
+
+              <rect x="800" y="26" width="90" height="32" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+              <text x="812" y="46" font-family="-apple-system, sans-serif" font-size="11" font-weight="600" fill="#334155">📊 Reports</text>
+
+              <rect x="900" y="26" width="80" height="32" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+              <text x="912" y="46" font-family="-apple-system, sans-serif" font-size="11" font-weight="600" fill="#334155">⚙️ Settings</text>
+            </svg>
+            <div class="screenshot-caption">
+              <span>Figure 3.1: Header Bar Layout with Google Color Accent, Profile Badge, Live Sync Badge, and Action Triggers</span>
+              <span class="pill pill-blue">UI Navigation View 1</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- NAV 2: Quick Notes -->
+        <div id="nav-screen-2">
+          <h3>3.2 Navigation View 2: Quick Notes List & Global Scratchpad</h3>
+          <p>
+            Displays quick-copy info chips on the left and a continuous scratchpad text area on the right.
+          </p>
+
+          <div class="screenshot-container">
+            <svg viewBox="0 0 1000 160" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+              <rect x="0" y="0" width="1000" height="160" fill="#f8fafc"/>
+              <rect x="20" y="10" width="470" height="140" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+              <rect x="510" y="10" width="470" height="140" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+
+              <!-- Left Header -->
+              <text x="36" y="34" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#1a73e8">ℹ️ Quick Info List (Click to Copy)</text>
+              
+              <!-- Note Item 1 -->
+              <rect x="36" y="46" width="438" height="28" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+              <text x="46" y="64" font-family="-apple-system, sans-serif" font-size="11" fill="#334155">Customer Created Successfully</text>
+              <rect x="420" y="50" width="46" height="20" rx="4" fill="#e8f0fe" stroke="#bfdbfe"/>
+              <text x="428" y="64" font-family="-apple-system, sans-serif" font-size="10" font-weight="600" fill="#1a73e8">Copy</text>
+
+              <!-- Note Item 2 -->
+              <rect x="36" y="80" width="438" height="28" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+              <text x="46" y="98" font-family="-apple-system, sans-serif" font-size="11" fill="#334155">Check Portal: https://qa-portal.example.com</text>
+              <rect x="365" y="84" width="48" height="20" rx="4" fill="#dcfce7" stroke="#86efac"/>
+              <text x="372" y="98" font-family="-apple-system, sans-serif" font-size="10" font-weight="600" fill="#166534">Open</text>
+              <rect x="420" y="84" width="46" height="20" rx="4" fill="#e8f0fe" stroke="#bfdbfe"/>
+              <text x="428" y="98" font-family="-apple-system, sans-serif" font-size="10" font-weight="600" fill="#1a73e8">Copy</text>
+
+              <!-- Right Header -->
+              <text x="526" y="34" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#1a73e8">📝 Workspace Global Scratchpad</text>
+              <text x="526" y="60" font-family="monospace" font-size="11" fill="#64748b">- Environment: Staging QA-02</text>
+              <text x="526" y="78" font-family="monospace" font-size="11" fill="#64748b">- Database: PG-Relational-15</text>
+              <text x="526" y="96" font-family="monospace" font-size="11" fill="#64748b">- Sprint 42 Automation Test Data Preparation...</text>
+            </svg>
+            <div class="screenshot-caption">
+              <span>Figure 3.2: Quick Notes Split Section (Info Chips Left, Workspace Scratchpad Right)</span>
+              <span class="pill pill-blue">UI Navigation View 2</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- NAV 3: Toolbar -->
+        <div id="nav-screen-3">
+          <h3>3.3 Navigation View 3: Toolbar & Card Controls</h3>
+          <p>
+            Provides action triggers for adding new test records, expanding/collapsing all cards, searching, and filtering by date.
+          </p>
+
+          <div class="screenshot-container">
+            <svg viewBox="0 0 1000 80" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+              <rect x="0" y="0" width="1000" height="80" fill="#f1f5f9"/>
+              <line x1="0" y1="79" x2="1000" y2="79" stroke="#cbd5e1" stroke-width="1"/>
+
+              <!-- Add E2E Button -->
+              <rect x="20" y="20" width="140" height="38" rx="8" fill="#1a73e8"/>
+              <text x="36" y="44" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#ffffff">+ Add E2E Record</text>
+
+              <!-- Expand/Collapse Buttons -->
+              <rect x="170" y="20" width="100" height="38" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+              <text x="184" y="44" font-family="-apple-system, sans-serif" font-size="11" font-weight="600" fill="#334155">↕ Expand All</text>
+
+              <rect x="280" y="20" width="100" height="38" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+              <text x="292" y="44" font-family="-apple-system, sans-serif" font-size="11" font-weight="600" fill="#334155">→ Collapse All</text>
+
+              <!-- Search Bar -->
+              <rect x="420" y="20" width="340" height="38" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+              <text x="436" y="44" font-family="-apple-system, sans-serif" font-size="11" fill="#94a3b8">🔍 Search by E2E ID, Info, Address, Cust Num...</text>
+
+              <!-- Date Picker -->
+              <rect x="770" y="20" width="130" height="38" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+              <text x="782" y="44" font-family="-apple-system, sans-serif" font-size="11" font-weight="600" fill="#334155">📅 2026-08-04</text>
+
+              <!-- Clear Filters -->
+              <rect x="910" y="20" width="70" height="38" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+              <text x="922" y="44" font-family="-apple-system, sans-serif" font-size="11" font-weight="600" fill="#ef4444">Clear</text>
+            </svg>
+            <div class="screenshot-caption">
+              <span>Figure 3.3: Toolbar Layout featuring Record Triggers, Search Filter, and Date Picker</span>
+              <span class="pill pill-blue">UI Navigation View 3</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- NAV 4: E2E Record Card -->
+        <div id="nav-screen-4">
+          <h3>3.4 Navigation View 4: E2E Record Card & Customer Data Table</h3>
+          <p>
+            Displays the full card layout containing header fields, action controls, resizable table columns, and cell quick-copy buttons.
+          </p>
+
+          <div class="screenshot-container">
+            <svg viewBox="0 0 1000 240" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+              <!-- Card BG -->
+              <rect x="10" y="10" width="980" height="220" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+              
+              <!-- Card Header -->
+              <rect x="10" y="10" width="980" height="46" rx="12" fill="#f8fafc"/>
+              <line x1="10" y1="56" x2="990" y2="56" stroke="#e2e8f0" stroke-width="1"/>
+
+              <!-- Drag Handle & Folder -->
+              <text x="24" y="38" font-family="-apple-system, sans-serif" font-size="16" fill="#94a3b8">⣿ 📁</text>
+
+              <!-- E2E ID Input -->
+              <rect x="60" y="20" width="130" height="26" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+              <text x="68" y="37" font-family="monospace" font-size="12" font-weight="700" fill="#1a73e8">E2E_98241_QA</text>
+
+              <!-- Info Input -->
+              <rect x="200" y="20" width="140" height="26" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+              <text x="208" y="37" font-family="-apple-system, sans-serif" font-size="11" fill="#334155">Primary Customer Flow</text>
+
+              <!-- Date -->
+              <rect x="350" y="20" width="90" height="26" rx="13" fill="#e8f0fe" stroke="#bfdbfe"/>
+              <text x="360" y="37" font-family="-apple-system, sans-serif" font-size="10" font-weight="600" fill="#1a73e8">2026-08-04</text>
+
+              <!-- Status Pill -->
+              <rect x="450" y="20" width="80" height="26" rx="13" fill="#dcfce7" stroke="#86efac"/>
+              <text x="472" y="37" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#166534">Passed</text>
+
+              <!-- Time Spent -->
+              <rect x="540" y="20" width="75" height="26" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+              <text x="548" y="37" font-family="-apple-system, sans-serif" font-size="11" fill="#334155">⏱️ 1.50 h</text>
+
+              <!-- Right Actions -->
+              <rect x="730" y="20" width="80" height="26" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+              <text x="742" y="37" font-family="-apple-system, sans-serif" font-size="10" font-weight="600" fill="#1a73e8">📋 Copy E2E</text>
+
+              <rect x="820" y="20" width="80" height="26" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+              <text x="832" y="37" font-family="-apple-system, sans-serif" font-size="10" font-weight="600" fill="#334155">📑 Duplicate</text>
+
+              <rect x="910" y="20" width="60" height="26" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+              <text x="922" y="37" font-family="-apple-system, sans-serif" font-size="10" font-weight="600" fill="#ef4444">🗑️ Delete</text>
+
+              <!-- Table Headers -->
+              <rect x="20" y="66" width="960" height="30" fill="#f8fafc"/>
+              <line x1="20" y1="96" x2="980" y2="96" stroke="#cbd5e1" stroke-width="1"/>
+              <text x="30" y="86" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#475569">Cust type</text>
+              <text x="140" y="86" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#475569">Cust Num</text>
+              <text x="260" y="86" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#475569">CVR / CPR</text>
+              <text x="380" y="86" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#475569">Address</text>
+              <text x="600" y="86" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#475569">Quote</text>
+              <text x="700" y="86" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#475569">Order No</text>
+              <text x="820" y="86" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#475569">Actions</text>
+
+              <!-- Table Row 1 -->
+              <text x="30" y="122" font-family="-apple-system, sans-serif" font-size="11" fill="#1e293b">Enterprise</text>
+              <text x="140" y="122" font-family="monospace" font-size="11" fill="#1e293b">CUST-883921</text>
+              <text x="260" y="122" font-family="monospace" font-size="11" fill="#1e293b">38291048</text>
+              <text x="380" y="122" font-family="-apple-system, sans-serif" font-size="11" fill="#1e293b">Main Street 102, Copenhagen</text>
+              <text x="600" y="122" font-family="monospace" font-size="11" fill="#1e293b">QT-9921</text>
+              <text x="700" y="122" font-family="monospace" font-size="11" fill="#1e293b">ORD-55421</text>
+              <text x="820" y="122" font-family="-apple-system, sans-serif" font-size="11" fill="#1a73e8">📋 Duplicate | ❌</text>
+              <line x1="20" y1="136" x2="980" y2="136" stroke="#e2e8f0" stroke-width="1"/>
+
+              <!-- Add Row Trigger -->
+              <rect x="400" y="150" width="200" height="28" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+              <text x="435" y="168" font-family="-apple-system, sans-serif" font-size="11" font-weight="600" fill="#1a73e8">+ Add Customer Row</text>
+
+              <!-- Extra Notes area -->
+              <rect x="20" y="188" width="960" height="32" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+              <text x="30" y="208" font-family="-apple-system, sans-serif" font-size="11" fill="#64748b">Extra Notes: Verified order provisioning in ERP, invoice generated successfully.</text>
+            </svg>
+            <div class="screenshot-caption">
+              <span>Figure 3.4: Complete E2E Record Card with Table Grid, Row Controls, and Notes Area</span>
+              <span class="pill pill-blue">UI Navigation View 4</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- NAV 5: Settings Modal -->
+        <div id="nav-screen-5">
+          <h3>3.5 Navigation View 5: Settings & Column Configuration Modal</h3>
+          <p>
+            Provides access to custom column management, cell alignment, custom statuses, font typography sizes, and copy template configuration.
+          </p>
+
+          <div class="screenshot-container">
+            <svg viewBox="0 0 1000 220" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+              <rect x="0" y="0" width="1000" height="220" fill="#0f172a" opacity="0.4"/>
+              <rect x="100" y="10" width="800" height="200" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+              
+              <!-- Modal Header -->
+              <rect x="100" y="10" width="800" height="40" rx="12" fill="#f8fafc"/>
+              <line x1="100" y1="50" x2="900" y2="50" stroke="#e2e8f0" stroke-width="1"/>
+              <text x="120" y="35" font-family="-apple-system, sans-serif" font-size="14" font-weight="700" fill="#0f172a">⚙️ Settings & Column Configurations</text>
+
+              <!-- Tab Strip -->
+              <rect x="100" y="51" width="800" height="30" fill="#f1f5f9"/>
+              <rect x="120" y="51" width="150" height="30" fill="#ffffff"/>
+              <text x="135" y="70" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#1a73e8">📊 Columns & Formatting</text>
+              <text x="290" y="70" font-family="-apple-system, sans-serif" font-size="11" fill="#64748b">🏷️ Statuses</text>
+              <text x="380" y="70" font-family="-apple-system, sans-serif" font-size="11" fill="#64748b">👤 Profile & Fonts</text>
+              <text x="490" y="70" font-family="-apple-system, sans-serif" font-size="11" fill="#64748b">📋 Copy Template</text>
+              <text x="610" y="70" font-family="-apple-system, sans-serif" font-size="11" fill="#64748b">💾 Storage & Sync</text>
+              <line x1="100" y1="81" x2="900" y2="81" stroke="#cbd5e1" stroke-width="1"/>
+
+              <!-- Column Row 1 -->
+              <rect x="120" y="92" width="760" height="30" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+              <text x="135" y="111" font-family="-apple-system, sans-serif" font-size="11" font-weight="600" fill="#334155">⬆⬇ 👁️ [Copy ON] Customer Type</text>
+              <rect x="760" y="96" width="110" height="22" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+              <text x="772" y="111" font-family="-apple-system, sans-serif" font-size="10" fill="#1a73e8">Align: Left | Center | Right</text>
+
+              <!-- Column Row 2 -->
+              <rect x="120" y="128" width="760" height="30" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+              <text x="135" y="147" font-family="-apple-system, sans-serif" font-size="11" font-weight="600" fill="#334155">⬆⬇ 👁️ [Copy ON] Customer Number</text>
+              <rect x="760" y="132" width="110" height="22" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+              <text x="772" y="147" font-family="-apple-system, sans-serif" font-size="10" fill="#1a73e8">Align: Left | Center | Right</text>
+
+              <!-- Modal Footer -->
+              <line x1="100" y1="170" x2="900" y2="170" stroke="#e2e8f0" stroke-width="1"/>
+              <rect x="760" y="178" width="120" height="26" rx="6" fill="#1a73e8"/>
+              <text x="775" y="195" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#ffffff">Save & Apply</text>
+            </svg>
+            <div class="screenshot-caption">
+              <span>Figure 3.5: Settings Modal Tabbed Navigation featuring Column Reordering, Alignment, and Copy Toggles</span>
+              <span class="pill pill-blue">UI Navigation View 5</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- NAV 6: Reports Modal -->
+        <div id="nav-screen-6">
+          <h3>3.6 Navigation View 6: Reports & Hours Summary Modal</h3>
+          <p>
+            Displays period filtering (Daily, Weekly, Custom), hours summary calculation, generated report table, and Excel/CSV download controls.
+          </p>
+
+          <div class="screenshot-container">
+            <svg viewBox="0 0 1000 200" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+              <rect x="0" y="0" width="1000" height="200" fill="#0f172a" opacity="0.4"/>
+              <rect x="80" y="10" width="840" height="180" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+
+              <!-- Header -->
+              <rect x="80" y="10" width="840" height="36" rx="12" fill="#f8fafc"/>
+              <text x="100" y="33" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#0f172a">📊 Generate E2E Test Activity Report</text>
+
+              <!-- Tabs -->
+              <rect x="100" y="52" width="100" height="26" rx="6" fill="#e8f0fe" stroke="#bfdbfe"/>
+              <text x="115" y="69" font-family="-apple-system, sans-serif" font-size="10" font-weight="700" fill="#1a73e8">Daily Report</text>
+
+              <rect x="210" y="52" width="100" height="26" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+              <text x="222" y="69" font-family="-apple-system, sans-serif" font-size="10" fill="#475569">Weekly Report</text>
+
+              <rect x="320" y="52" width="110" height="26" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+              <text x="330" y="69" font-family="-apple-system, sans-serif" font-size="10" fill="#475569">Custom Period</text>
+
+              <!-- Hours Summary Badge -->
+              <rect x="680" y="52" width="220" height="26" rx="8" fill="#dcfce7" stroke="#86efac"/>
+              <text x="692" y="69" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#166534">⏱️ Hours Summary: 14.50 Hours</text>
+
+              <!-- Report Table -->
+              <rect x="100" y="88" width="800" height="50" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+              <text x="110" y="106" font-family="-apple-system, sans-serif" font-size="10" font-weight="700" fill="#475569">E2E ID | Date | Status | Time Spent (in Hrs) | Info</text>
+              <line x1="100" y1="114" x2="900" y2="114" stroke="#cbd5e1" stroke-width="1"/>
+              <text x="110" y="128" font-family="monospace" font-size="10" fill="#1e293b">E2E_98241_QA | 2026-08-04 | Passed | 1.50 h | Primary Customer Flow</text>
+
+              <!-- Export Buttons -->
+              <rect x="660" y="148" width="110" height="28" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+              <text x="675" y="166" font-family="-apple-system, sans-serif" font-size="10" font-weight="600" fill="#334155">📋 Copy All</text>
+
+              <rect x="780" y="148" width="120" height="28" rx="6" fill="#166534"/>
+              <text x="792" y="166" font-family="-apple-system, sans-serif" font-size="10" font-weight="700" fill="#ffffff">📊 Save as Excel</text>
+            </svg>
+            <div class="screenshot-caption">
+              <span>Figure 3.6: Reports Modal showing Hours Summary Calculation and Excel/CSV Export Buttons</span>
+              <span class="pill pill-blue">UI Navigation View 6</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: HOW DATA IS SAVED -->
+      <section id="section-storage" class="doc-card">
+        <h2 class="doc-card-title">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1a73e8" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+          4. How Data is Saved
+        </h2>
+        <p class="doc-card-subtitle">
+          Detailed breakdown of the dual-layer client persistence architecture, IndexedDB caching, and File System Access API synchronization.
+        </p>
+
+        <h3 id="storage-idb">4.1 Layer 1: Client-Side Browser Cache (IndexedDB)</h3>
+        <p>
+          Every user modification (adding records, editing cell inputs, reordering columns, modifying notes) immediately updates the browser's high-performance <code>IndexedDB</code> transactional database:
+        </p>
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Database Name</th>
+              <th>Object Store</th>
+              <th>Key Name</th>
+              <th>Stored Data Structure</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>E2EManagerDB</code></td>
+              <td><code>cache</code></td>
+              <td><code>appData</code></td>
+              <td>Complete JSON payload including user settings, custom fields, reordered columns, and all test records.</td>
+            </tr>
+            <tr>
+              <td><code>E2EManagerDB</code></td>
+              <td><code>config</code></td>
+              <td><code>fileHandle</code></td>
+              <td>Serialized browser <code>FileSystemFileHandle</code> object used to restore disk synchronization permissions across sessions.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>
+          <strong>State Normalization Engine (<code>normalizeAppData</code>):</strong> Whenever stored JSON data is read from IndexedDB or imported from a file, the application executes automatic schema normalization. This ensures backward compatibility for older JSON files, automatically constructs missing base columns, initializes missing custom fields, and assigns clean record IDs.
+        </p>
+
+        <h3 id="storage-fsaccess">4.2 Layer 2: Live File System Sync (File System Access API)</h3>
+        <p>
+          Users can link the application directly to a local JSON file on their disk (e.g. <code>E2E_Data.json</code>) via Chromium's <code>showSaveFilePicker</code> and <code>showOpenFilePicker</code> APIs:
+        </p>
+        <ol>
+          <li><strong>Creating a Sync File:</strong> Click <strong>Settings &gt; Storage & Data &gt; Create Sync File</strong>. The browser prompts you to save a <code>.json</code> file on your computer.</li>
+          <li><strong>Opening an Existing File:</strong> Click <strong>Settings &gt; Storage & Data &gt; Open Existing File</strong> to select an existing <code>E2E_Data.json</code>.</li>
+          <li><strong>Debounced Auto-Save Engine:</strong> Whenever changes occur in the UI, the app writes to IndexedDB instantly and schedules a debounced write operation to the physical disk file after 800ms of user inactivity.</li>
+          <li><strong>Permission Persistence:</strong> The <code>FileSystemFileHandle</code> is stored securely in IndexedDB. Upon refreshing the page or reopening the browser, clicking the header badge requests permission to re-establish live two-way disk sync with a single click.</li>
+        </ol>
+
+        <h3 id="storage-backup">4.3 Layer 3: Data Export, Backup & Disaster Recovery</h3>
+        <ul>
+          <li><strong>Export JSON View:</strong> Downloads <code>E2E_TestData.json</code> containing the current workspace data payload.</li>
+          <li><strong>Create Timestamp Backup:</strong> Downloads <code>E2E_TestData_Backup_YYYY-MM-DD.json</code> for historical archiving before major test cycles.</li>
+          <li><strong>Import JSON File:</strong> Allows uploading any previously exported JSON file. The data is normalized instantly and applied to the workspace.</li>
+          <li><strong>Clear Data Only:</strong> Clears all test records and Quick Notes while keeping user settings, profile names, custom column orders, and status choices intact.</li>
+          <li><strong>Full Factory Reset:</strong> Erases all local database stores, unlinks sync file handles, and restores factory default settings.</li>
+        </ul>
+      </section>
+
+      <!-- SECTION 5: SHORTCUTS & FAQ -->
+      <section id="section-shortcuts" class="doc-card">
+        <h2 class="doc-card-title">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1a73e8" stroke-width="2"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3z"></path><path d="M6 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3z"></path></svg>
+          5. Keyboard Shortcuts & FAQs
+        </h2>
+
+        <h3>5.1 Keyboard Shortcuts</h3>
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Shortcut</th>
+              <th>Action Trigger</th>
+              <th>Scope</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="kbd">Ctrl+N</span> / <span class="kbd">Cmd+N</span></td>
+              <td>Create and append a new E2E Test Record card</td>
+              <td>Global Window Listener</td>
+            </tr>
+            <tr>
+              <td><span class="kbd">Hover + Click Copy</span></td>
+              <td>Copy table cell value to clipboard</td>
+              <td>Customer Table Cells</td>
+            </tr>
+            <tr>
+              <td><span class="kbd">Drag & Drop</span></td>
+              <td>Reorder card sequence vertically</td>
+              <td>E2E Record Card Drag Handles</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>5.2 Frequently Asked Questions (FAQ)</h3>
+        <p><strong>Q: Will I lose my data if I close or refresh the browser tab?</strong><br>
+        A: No. All modifications are instantly written to the browser's local <code>IndexedDB</code> cache. Furthermore, if you linked a disk JSON file via "Create Sync File", all edits are synced to your local hard drive.</p>
+
+        <p><strong>Q: Does this application require an internet connection?</strong><br>
+        A: No. The application is completely client-side. You can click <strong>Download Standalone .html</strong> in the header bar to run the entire system offline directly from your local filesystem.</p>
+
+        <p><strong>Q: How do I export report data to Excel?</strong><br>
+        A: Click <strong>Reports</strong> in the top header bar, select your desired date filter (Daily, Weekly, or Custom Period), click <strong>Generate Report</strong>, and then click <strong>Save as Excel</strong>.</p>
+      </section>
+
+    </main>
+  </div>
+
+  <footer>
+    <p>E2E Test Data Manager &bull; Comprehensive User Guide & System Documentation</p>
+    <p style="margin-top: 4px; font-size: 11px; color: #94a3b8;">Developed with precision for Quality Assurance & Test Engineering Teams</p>
+  </footer>
+
+  <script>
+    function filterGuideSections(query) {
+      const q = query.toLowerCase().trim();
+      const cards = document.querySelectorAll('.doc-card');
+      cards.forEach(card => {
+        if (!q) {
+          card.style.display = 'block';
+          return;
+        }
+        const text = card.textContent.toLowerCase();
+        if (text.includes(q)) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "E2E Test Data Manager",
+  "description": "Google-themed E2E Test Data Manager with Quick Notes, link opening, custom reorderable columns, table cell alignment, and JSON sync capabilities.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

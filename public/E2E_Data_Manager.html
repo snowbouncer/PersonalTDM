@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E2E Test Data Manager</title>
+    <!-- Favicon: Open Book SVG -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236366f1'><path d='M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.1C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.1.25.1.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zM21 18.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z'/></svg>">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --primary-light: #e0e7ff;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --surface-secondary: #f1f5f9;
+            --on-surface: #0f172a;
+            --on-surface-variant: #475569;
+            --muted: #94a3b8;
+            --border: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.05), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --success: #10b981;
+            --warning: #f59e0b;
+            
+            /* Dynamic Font Sizes */
+            --fs-header: 16px;
+            --fs-quick-copy: 11px;
+            --fs-table-header: 11px;
+            --fs-table-fields: 11px;
+            --fs-general: 12px;
+            --fs-buttons: 11px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; 
+            background-color: var(--background); 
+            color: var(--on-surface); 
+            line-height: 1.5; 
+            display: flex; 
+            flex-direction: column; 
+            height: 100vh; 
+            overflow: hidden; 
+            font-size: var(--fs-general); 
+        }
+
+        /* Header */
+        header { 
+            background-color: var(--surface); 
+            padding: 0 20px; 
+            height: 52px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+            border-bottom: 1px solid var(--border);
+            box-shadow: var(--shadow-sm); 
+            z-index: 10; 
+            flex-shrink: 0; 
+        }
+        .header-title { font-size: var(--fs-header); font-weight: 600; display: flex; align-items: center; gap: 8px; color: var(--on-surface); }
+        .header-actions { display: flex; align-items: center; gap: 12px; }
+
+        .icon-btn { background: transparent; border: none; color: var(--on-surface-variant); cursor: pointer; padding: 6px; border-radius: var(--radius-sm); transition: var(--transition); display: flex; align-items: center; justify-content: center; }
+        .icon-btn:hover { background-color: var(--surface-secondary); color: var(--on-surface); }
+        
+        .btn { background-color: var(--surface); border: 1px solid var(--border); color: var(--on-surface); padding: 5px 12px; border-radius: var(--radius-sm); cursor: pointer; font-weight: 500; font-size: var(--fs-buttons, 11px); display: inline-flex; align-items: center; gap: 6px; box-shadow: var(--shadow-sm); transition: var(--transition); font-family: 'Plus Jakarta Sans', sans-serif; }
+        .btn:hover { background-color: var(--surface-secondary); border-color: #cbd5e1; }
+        .btn.primary { background-color: var(--primary); color: white; border: 1px solid var(--primary); }
+        .btn.primary:hover { background-color: var(--primary-hover); border-color: var(--primary-hover); box-shadow: var(--shadow-sm); }
+        .btn.danger { color: var(--danger); border-color: #fca5a5; background-color: #fef2f2; }
+        .btn.danger:hover { background-color: #fee2e2; border-color: #f87171; }
+        .btn.danger-solid { background-color: var(--danger); color: white; border: none; }
+        .btn.danger-solid:hover { background-color: var(--danger-hover); box-shadow: var(--shadow-sm); }
+
+        /* Header Field Resizers */
+        .resizable-input-wrap { position: relative; display: flex; align-items: center; flex-shrink: 0; }
+        .header-field-resizer { position: absolute; right: -3px; top: 0; width: 6px; height: 100%; cursor: col-resize; z-index: 10; background: transparent; border-right: 2px solid transparent; }
+        .header-field-resizer:hover, .header-field-resizer.resizing { border-right-color: var(--primary); background: rgba(99,102,241,0.2); }
+
+        /* Main Workspace */
+        .main-content { display: flex; flex-direction: column; flex: 1 1 auto; height: 0; }
+
+        /* Notes & Info Half-Page Split Layout */
+        .notes-section { background: var(--surface); padding: 12px 20px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+        .notes-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; width: 100%; box-sizing: border-box; }
+        .notes-grid > div { min-width: 0; max-width: 100%; overflow: hidden; }
+        @media (max-width: 768px) { .notes-grid { grid-template-columns: minmax(0, 1fr); } }
+
+        .notes-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .notes-title { font-size: calc(var(--fs-general) + 1px); font-weight: 600; color: var(--on-surface); display: flex; align-items: center; gap: 6px; }
+        
+        .notes-container { 
+            border: 1px solid var(--border); 
+            border-radius: var(--radius-sm); 
+            padding: 6px; 
+            background: var(--surface-secondary);
+            resize: vertical; 
+            overflow-y: auto; 
+            overflow-x: hidden;
+            min-height: 45px;
+            max-height: 40vh;
+            min-width: 0;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        
+        .note-line { display: flex; justify-content: space-between; align-items: center; padding: 5px 10px; border-radius: var(--radius-sm); font-size: var(--fs-quick-copy); background: #ffffff; border: 1px solid var(--border); margin-bottom: 4px; font-family: 'JetBrains Mono', monospace; min-width: 0; max-width: 100%; box-sizing: border-box; }
+        .note-line:hover { background-color: #e0e7ff; border-color: #c7d2fe; }
+        .note-line-content { display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; word-break: break-all; }
+        .note-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .note-btn { background: #e0e7ff; color: var(--primary); border: 1px solid #c7d2fe; padding: 2px 8px; border-radius: 9999px; font-size: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; font-weight: 600; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .note-btn:hover { background: #c7d2fe; }
+
+        #notesEditArea { width: 100%; height: 100%; min-height: 50px; border: none; outline: none; resize: none; font-family: 'JetBrains Mono', monospace; font-size: var(--fs-quick-copy); display: none; background: #fff; padding: 6px; min-width: 0; max-width: 100%; box-sizing: border-box; word-break: break-all; }
+
+        /* Toolbar */
+        .toolbar { padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; background: var(--background); flex-shrink: 0; gap: 12px; flex-wrap: wrap; }
+        .filter-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .form-control { padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: var(--fs-general); outline: none; background: #fff; color: var(--on-surface); font-family: 'Plus Jakarta Sans', sans-serif; transition: var(--transition); }
+        .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,0.15); }
+        #filterTable { width: 340px; font-family: 'JetBrains Mono', monospace; }
+
+        /* E2E Cards */
+        .e2e-container { flex: 1 1 auto; overflow-y: auto; padding: 0 20px 20px 20px; display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+        .e2e-card { background: var(--surface); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid var(--border); overflow: hidden; flex-shrink: 0; }
+        
+        .e2e-header { padding: 10px 14px; background: var(--surface-secondary); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; cursor: pointer; gap: 12px; flex-wrap: wrap; }
+        .e2e-title { font-weight: 600; font-size: calc(var(--fs-general) + 2px); display: flex; align-items: center; gap: 8px; flex: 1; flex-wrap: wrap; }
+        
+        .drag-handle { cursor: grab; color: var(--muted); padding: 2px; display: flex; align-items: center; }
+        .drag-handle:hover { color: var(--on-surface-variant); }
+        
+        /* Inputs with JetBrains Mono for data values */
+        .e2e-id-input { width: 180px; padding: 5px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-weight: 600; color: var(--primary); font-size: var(--fs-general); font-family: 'JetBrains Mono', monospace; outline: none; background: #fff; }
+        .e2e-id-input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(99,102,241,0.15); }
+        .e2e-info-input { width: 180px; padding: 5px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: var(--fs-general); font-family: 'JetBrains Mono', monospace; outline: none; background: #fff; }
+        .e2e-info-input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(99,102,241,0.15); }
+        .e2e-date-input { padding: 4px 10px; border: 1px solid #c7d2fe; border-radius: 9999px; background: #e0e7ff; color: var(--primary); font-weight: 600; font-size: var(--fs-general); font-family: 'JetBrains Mono', monospace; outline: none; cursor: pointer; }
+        .e2e-status-select { padding: 4px 12px; border: 1px solid var(--border); border-radius: 9999px; font-weight: 600; font-size: 11px; font-family: 'Plus Jakarta Sans', sans-serif; outline: none; cursor: pointer; transition: var(--transition); text-transform: uppercase; letter-spacing: 0.025em; }
+
+        /* Tables & Grid Lines */
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: var(--fs-table-fields); border-spacing: 0; }
+        th { background-color: var(--surface-secondary); color: var(--on-surface-variant); font-weight: 600; text-align: left; padding: 10px 12px; border-bottom: 2px solid var(--border); border-right: 1px solid var(--border); position: relative; user-select: none; font-size: var(--fs-table-header); font-family: 'Plus Jakarta Sans', sans-serif; text-transform: uppercase; letter-spacing: 0.025em; }
+        th:last-child { border-right: none; }
+        
+        td { padding: 6px 10px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); }
+        td:last-child { border-right: none; }
+        tr:hover td { background-color: #f8fafc; }
+        
+        /* Cell Input and Alignments */
+        .cell-wrapper { display: flex; align-items: center; gap: 4px; width: 100%; }
+        .cell-wrapper input { border: 1px solid transparent; padding: 4px 8px; border-radius: var(--radius-sm); width: 100%; outline: none; font-size: var(--fs-table-fields); font-family: 'JetBrains Mono', monospace; background: transparent; color: var(--on-surface); }
+        .cell-wrapper input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 2px rgba(99,102,241,0.2); }
+        .cell-copy { font-size: 15px; color: var(--muted); cursor: pointer; opacity: 0; transition: var(--transition); }
+        .cell-wrapper:hover .cell-copy { opacity: 1; }
+        .cell-copy:hover { color: var(--primary); }
+
+        .align-left { text-align: left !important; }
+        .align-center { text-align: center !important; }
+        .align-right { text-align: right !important; }
+
+        .resizer { position: absolute; right: 0; top: 0; height: 100%; width: 5px; background: transparent; cursor: col-resize; user-select: none; }
+        .resizer:hover, .resizing { background: var(--primary); }
+
+        .row-actions { display: flex; gap: 4px; justify-content: center; }
+
+        /* Extra Notes on E2E Card */
+        .e2e-extra-notes { padding: 12px 16px; background: var(--surface-secondary); border-top: 1px solid var(--border); display: none; }
+        .e2e-extra-notes.open { display: block; }
+        .e2e-extra-notes textarea { width: 100%; height: 60px; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: var(--fs-general); font-family: 'JetBrains Mono', monospace; outline: none; resize: vertical; background: #fff; color: var(--on-surface); }
+
+        /* Modal Dialog & Beautified Width */
+        .overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(2px); z-index: 100; display: none; align-items: center; justify-content: center; }
+        .overlay.active { display: flex; }
+        .dialog { background: var(--surface); border-radius: var(--radius-lg); max-width: 850px; width: 92%; max-height: 90vh; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); border: 1px solid var(--border); overflow: hidden; }
+        .dialog-header { padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: var(--surface); }
+        .dialog-title { font-weight: 600; font-size: 16px; color: var(--on-surface); }
+        .dialog-content { padding: 24px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 20px; }
+        .dialog-actions { padding: 14px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 12px; background: var(--surface-secondary); }
+
+        .settings-section { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; background: #fff; box-shadow: var(--shadow-sm); }
+        .settings-section h4 { font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+        .settings-section p { font-size: 11px; color: var(--on-surface-variant); margin-bottom: 12px; }
+
+        /* Column Manager List */
+        .col-manager-item { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 6px; background: var(--surface-secondary); }
+        .col-manager-item .form-control { flex: 1; }
+        .align-selector { display: flex; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+        .align-btn { border: none; background: #fff; padding: 5px 10px; font-size: 10px; cursor: pointer; color: var(--on-surface-variant); font-weight: 600; }
+        .align-btn.active { background: var(--primary); color: #fff; }
+
+        /* Status Config List */
+        .status-config-item { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 6px; background: #fff; flex-wrap: wrap; }
+        .status-pill-preview { padding: 4px 12px; border-radius: 9999px; font-weight: 600; font-size: 11px; border: 1px solid transparent; min-width: 90px; text-align: center; text-transform: uppercase; letter-spacing: 0.025em; }
+
+        .font-settings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-top: 8px; }
+        .font-settings-grid label { font-size: 11px; color: var(--on-surface-variant); display: flex; flex-direction: column; gap: 4px; font-weight: 500; }
+
+        .status-indicator { font-size: 11px; padding: 3px 10px; border-radius: 9999px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .status-indicator.success { background-color: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+        .status-indicator.warning { background-color: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+
+        .snackbar { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 20px; border-radius: 9999px; font-size: 12px; font-weight: 500; display: flex; align-items: center; gap: 8px; box-shadow: var(--shadow-lg); opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 200; border: 1px solid #334155; }
+        .snackbar.show { opacity: 1; }
+        .tag-pill { background: #e0e7ff; color: var(--primary); border: 1px solid #c7d2fe; padding: 3px 10px; border-radius: 9999px; font-size: 11px; font-weight: 600; cursor: pointer; user-select: none; display: inline-flex; align-items: center; gap: 4px; transition: var(--transition); font-family: 'JetBrains Mono', monospace; }
+        .tag-pill:hover { background: #c7d2fe; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-title">
+            <i class="ti ti-bookmark" style="color: var(--primary); font-size: 20px;"></i>
+            <span id="headerAppName">E2E Data Manager</span>
+            <div id="saveStatus" class="status-indicator warning"><i class="ti ti-cloud-off" style="font-size: 14px;"></i> Local Only</div>
+        </div>
+        <div class="header-actions">
+            <a href="./E2E_Test_Data_Manager_Guide.html" target="_blank" class="btn" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600; text-decoration: none;" title="Open User Guide & Documentation"><i class="ti ti-book" style="font-size: 16px; color: var(--primary);"></i> User Guide</a>
+            <button class="btn" id="btnReports" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600;" title="Generate Reports"><i class="ti ti-chart-bar" style="font-size: 16px; color: var(--primary);"></i> Reports</button>
+            <button class="icon-btn" id="btnSettings" title="Settings"><i class="ti ti-settings" style="font-size: 18px;"></i></button>
+        </div>
+    </header>
+
+    <div class="main-content">
+        <!-- Half-and-Half Layout: Left Info (50%), Right Notes (50%) -->
+        <div class="notes-section">
+            <div class="notes-grid">
+                <!-- Left 50%: Info -->
+                <div>
+                    <div class="notes-header">
+                        <div class="notes-title">
+                            <i class="ti ti-info-circle" style="font-size: 16px; color: var(--primary);"></i>
+                            <span>Info</span>
+                        </div>
+                        <button class="icon-btn" id="btnToggleNotesEdit" title="Edit Info" style="border: 1px solid #c7d2fe; background: #e0e7ff; color: var(--primary); padding: 4px; border-radius: var(--radius-sm);">
+                            <i class="ti ti-edit" style="font-size: 16px;"></i>
+                        </button>
+                    </div>
+                    <div class="notes-container" id="notesContainerWrapper">
+                        <div id="notesRenderedView"></div>
+                        <textarea id="notesEditArea" placeholder="Type quick info snippets or paste URLs..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Right 50%: Notes -->
+                <div>
+                    <div class="notes-header">
+                        <div class="notes-title">
+                            <i class="ti ti-file-text" style="font-size: 16px; color: var(--primary);"></i>
+                            <span>Notes</span>
+                        </div>
+                        <span style="font-size:11px; color:var(--on-surface-variant);">Auto-saved workspace notes</span>
+                    </div>
+                    <textarea id="globalNotesArea" style="width:100%; height:90px; min-height:45px; max-height:40vh; border:1px solid var(--border); border-radius:var(--radius-sm); outline:none; font-family:'JetBrains Mono', monospace; font-size:var(--fs-general); resize:vertical; padding:8px; box-sizing:border-box; background:#fff; color:var(--on-surface);" placeholder="Type general notes here..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="toolbar">
+            <div class="filter-group">
+                <button class="btn primary" id="btnAddE2E" title="Add E2E Record (Ctrl+N)">
+                    <i class="ti ti-plus" style="font-size: 16px;"></i> Add E2E Record
+                </button>
+                <button class="btn" id="btnExpandAll" title="Expand All E2E Records">
+                    <i class="ti ti-arrows-maximize" style="font-size: 16px;"></i> Expand All
+                </button>
+                <button class="btn" id="btnCollapseAll" title="Collapse All E2E Records">
+                    <i class="ti ti-arrows-minimize" style="font-size: 16px;"></i> Collapse All
+                </button>
+            </div>
+            <div class="filter-group">
+                <input type="text" id="filterTable" class="form-control" placeholder="Search E2E ID, Info, Address, Cust Num...">
+                <input type="date" id="filterDate" class="form-control" title="Filter by Creation Date">
+                <button class="btn" id="btnClearFilter" title="Clear Filters"><i class="ti ti-filter-off" style="font-size: 16px;"></i></button>
+            </div>
+        </div>
+
+        <div class="e2e-container" id="e2eContainer"></div>
+    </div>
+
+    <!-- Beautified Settings Dialog -->
+    <div class="overlay" id="settingsOverlay">
+        <div class="dialog">
+            <div class="dialog-header">
+                <div class="dialog-title">Settings & Column Configurations</div>
+                <button class="icon-btn" onclick="cancelSettings()" title="Close"><i class="ti ti-x" style="font-size: 18px;"></i></button>
+            </div>
+            
+            <div class="dialog-content">
+                <!-- 1. Table Columns -->
+                <div class="settings-section">
+                    <h4><i class="ti ti-columns" style="font-size: 18px;"></i> 1. Table Columns Order & Formatting</h4>
+                    <p>Re-order columns, edit display names, toggle visibility, or select cell text alignment without impacting JSON data storage.</p>
+                    <div id="columnManagerContainer"></div>
+                    <button class="btn" id="btnAddColumn"><i class="ti ti-plus"></i> Add Custom Field</button>
+                </div>
+
+                <!-- 2. Status Configuration -->
+                <div class="settings-section">
+                    <h4><i class="ti ti-tag" style="font-size: 18px;"></i> 2. Configure E2E Record Statuses</h4>
+                    <p>Customize status names, text colors, and background colors. Populate the Status dropdown on every card.</p>
+                    <div id="statusManagerContainer"></div>
+                    <button class="btn" id="btnAddStatusOption" onclick="addNewStatusOption()"><i class="ti ti-plus"></i> Add Status Option</button>
+                </div>
+
+                <!-- 3. Personalization -->
+                <div class="settings-section">
+                    <h4><i class="ti ti-user" style="font-size: 18px;"></i> 3. Personalization & Font Sizes</h4>
+                    <div style="margin-bottom: 12px;">
+                        <label style="font-size: 11px; font-weight: 500;">Profile Name:</label>
+                        <input type="text" id="inputProfileName" class="form-control" style="width: 100%; margin-top: 4px;" placeholder="e.g., Eswar Kumar">
+                    </div>
+                    <p>Adjust UI Typography Sizes (px):</p>
+                    <div class="font-settings-grid">
+                        <label>Header: <input type="number" id="fsHeader" class="form-control" min="10" max="32"></label>
+                        <label>Quick Notes: <input type="number" id="fsQuick" class="form-control" min="8" max="24"></label>
+                        <label>Table Headers: <input type="number" id="fsTh" class="form-control" min="8" max="24"></label>
+                        <label>Table Fields: <input type="number" id="fsTd" class="form-control" min="8" max="24"></label>
+                        <label>Buttons: <input type="number" id="fsButtons" class="form-control" min="8" max="24"></label>
+                        <label>General: <input type="number" id="fsGen" class="form-control" min="8" max="24"></label>
+                    </div>
+                </div>
+
+                <!-- 4. Copy Template -->
+                <div class="settings-section">
+                    <h4><i class="ti ti-copy" style="font-size: 18px;"></i> 4. Copy Template Configuration</h4>
+                    <p>Customize Markdown template. Click tags to insert:</p>
+                    <div style="display: flex; gap: 6px; margin-bottom: 8px; align-items: center; flex-wrap: wrap;">
+                        <span class="tag-pill" onclick="insertTag('{E2E_ID}')">+ {E2E_ID}</span>
+                        <span class="tag-pill" onclick="insertTag('{INFO}')">+ {INFO}</span>
+                        <span class="tag-pill" onclick="insertTag('{STATUS}')">+ {STATUS}</span>
+                        <span class="tag-pill" onclick="insertTag('{DATE}')">+ {DATE}</span>
+                        <span class="tag-pill" onclick="insertTag('{TABLE}')">+ {TABLE}</span>
+                        <span class="tag-pill" style="background: #fef3c7; color: #92400e; border-color: #fde68a;" onclick="insertTag('{NOTES}')">+ {NOTES}</span>
+                        <span class="tag-pill" style="background: #fef3c7; color: #92400e; border-color: #fde68a;" onclick="insertTag('{EXTRA_NOTES}')">+ {EXTRA_NOTES}</span>
+                    </div>
+                    <textarea id="inputCopyTemplate" class="form-control" style="width: 100%; height: 110px; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: #ffffff; color: #0f172a;"></textarea>
+
+                    <div style="margin: 12px 0 4px 0; font-size: 11px; font-weight: 600; color: #0f172a;">Configured Columns to include in {TABLE} output:</div>
+                    <div id="templateColumnsPicker" style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;"></div>
+
+                    <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;">
+                        <select id="templateHistorySelect" class="form-control" style="flex: 1; min-width: 200px;">
+                            <option value="">-- Load a saved template --</option>
+                        </select>
+                        <button class="btn" id="btnSaveTemplate">Save Current</button>
+                        <button class="btn danger" id="btnDeleteTemplate" onclick="deleteSelectedTemplateHistory()">Delete Selected</button>
+                    </div>
+                    <div id="templateHistoryList" style="margin-top: 8px; max-height: 120px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 4px; background: #ffffff;"></div>
+                </div>
+
+                <!-- 5. Storage -->
+                <div class="settings-section">
+                    <h4><i class="ti ti-database" style="font-size: 18px;"></i> 5. File Sync & Backup</h4>
+                    <p id="storagePathInfo">Current Status: Saved locally in browser IndexedDB cache.</p>
+                    <div style="display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap;">
+                        <button class="btn primary" id="btnCreateFile">Create Sync File</button>
+                        <button class="btn" id="btnOpenFile">Open Existing File</button>
+                        <button class="btn" id="btnExportJson">Export View</button>
+                        <button class="btn" id="btnBackup">Create Timestamp Backup</button>
+                    </div>
+                </div>
+                
+                <!-- Danger Zone -->
+                <div class="settings-section" style="border-color: #fca5a5; background: #fff5f5;">
+                    <h4 style="color: var(--danger);"><i class="ti ti-alert-triangle" style="font-size: 18px;"></i> 6. Danger Zone</h4>
+                    <p><b>Clear Data Only:</b> Wipes all records and Quick Notes. Keeps settings.<br>
+                    <b>Full Reset:</b> Erases everything and restores factory defaults.</p>
+                    <div style="display: flex; gap: 12px; margin-top: 8px;">
+                        <button class="btn danger" id="btnClearData">Clear Data Only</button>
+                        <button class="btn danger-solid" id="btnFullReset">Full Reset</button>
+                    </div>
+                </div>
+
+                <!-- Developer Attribution -->
+                <div style="margin-top: 16px; padding: 10px 14px; border-radius: var(--radius-md); background: #f8fafc; border: 1px solid #e2e8f0; text-align: center; font-size: 12px; color: #475569; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                    <i class="ti ti-code" style="color: #1a73e8; font-size: 16px;"></i>
+                    <span>Developed by Eswar Kumar Kesarapu</span>
+                </div>
+            </div>
+
+            <div class="dialog-actions">
+                <button class="btn" onclick="cancelSettings()">Cancel</button>
+                <button class="btn primary" id="btnCloseSettings">Save & Apply</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports Dialog Overlay -->
+    <div class="overlay" id="reportsOverlay" onclick="if(event.target===this) closeReportsModal()">
+        <div class="dialog" style="max-width: 1200px; width: 95%;">
+            <div class="dialog-header">
+                <div class="dialog-title" style="display: flex; align-items: center; gap: 8px;"><i class="ti ti-chart-bar" style="color: var(--primary); font-size: 20px;"></i> Generate E2E Report</div>
+                <button class="icon-btn" id="btnCloseReportsOverlay" onclick="closeReportsModal()" title="Close"><i class="ti ti-x" style="font-size: 18px;"></i></button>
+            </div>
+            <div class="dialog-content" style="display: flex; flex-direction: column; gap: 16px;">
+                <p style="font-size: 12px; color: var(--on-surface-variant);">Filter E2E records by period, view total hours spent summary, and export report to Excel or Clipboard.</p>
+
+                <!-- Report Type Selection Buttons -->
+                <div>
+                    <label style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--on-surface-variant); display: block; margin-bottom: 6px;">Select Report Type</label>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button class="btn primary" id="btnReportTypeDaily" onclick="setHtmlReportType('daily')" style="flex: 1; justify-content: center;"><i class="ti ti-calendar"></i> Daily Report</button>
+                        <button class="btn" id="btnReportTypeWeekly" onclick="setHtmlReportType('weekly')" style="flex: 1; justify-content: center;"><i class="ti ti-calendar-event"></i> Weekly Report</button>
+                        <button class="btn" id="btnReportTypeCustom" onclick="setHtmlReportType('custom')" style="flex: 1; justify-content: center;"><i class="ti ti-calendar-stats"></i> Custom Period</button>
+                    </div>
+                </div>
+
+                <!-- Date Pickers Container -->
+                <div style="padding: 14px; background: var(--surface-secondary); border-radius: var(--radius-md); border: 1px solid var(--border);">
+                    <div id="reportDailyPickerGroup" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <label style="font-size: 12px; font-weight: 600;">Select Date:</label>
+                        <input type="date" id="reportDailyDate" class="form-control" onchange="validateHtmlReportInputs()">
+                    </div>
+
+                    <div id="reportWeeklyPickerGroup" style="display: none; flex-direction: column; gap: 8px;">
+                        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <label style="font-size: 12px; font-weight: 600;">Select Any Date in Week:</label>
+                            <input type="date" id="reportWeeklyDate" class="form-control" onchange="validateHtmlReportInputs()">
+                        </div>
+                        <div id="reportWeekRangeText" style="font-size: 11px; font-weight: 600; color: var(--primary); background: #e0e7ff; padding: 6px 10px; border-radius: 6px; border: 1px solid #c7d2fe; display: inline-block;">
+                            Week Range (Sunday - Saturday): -
+                        </div>
+                    </div>
+
+                    <div id="reportCustomPickerGroup" style="display: none; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div>
+                            <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 4px;">Start Date:</label>
+                            <input type="date" id="reportStartDate" class="form-control" style="width: 100%;" onchange="validateHtmlReportInputs()">
+                        </div>
+                        <div>
+                            <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 4px;">End Date:</label>
+                            <input type="date" id="reportEndDate" class="form-control" style="width: 100%;" onchange="validateHtmlReportInputs()">
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end;">
+                        <button class="btn primary" id="btnGenerateReport" onclick="generateHtmlReport()"><i class="ti ti-chart-bar"></i> Generate Report</button>
+                    </div>
+                </div>
+
+                <!-- Report Result Area -->
+                <div id="reportResultArea" style="display: none; flex-direction: column; gap: 12px; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px; background: #ffffff;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+                        <div>
+                            <h4 id="reportResultTitle" style="font-size: 14px; font-weight: 700; color: var(--on-surface);">Report Header</h4>
+                            <span id="reportRecordCount" style="font-size: 11px; color: var(--on-surface-variant);">Total Records: 0</span>
+                        </div>
+                        <div style="background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 6px;">
+                            <i class="ti ti-clock"></i>
+                            <span id="reportHoursSummary">Hours Summary: 0.00 Hours</span>
+                        </div>
+                    </div>
+
+                    <div style="max-height: 260px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-sm);">
+                        <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                            <thead style="background: var(--surface-secondary); position: sticky; top: 0;">
+                                <tr>
+                                    <th style="padding: 8px 12px; text-align: center; border-bottom: 1px solid var(--border); font-weight: 600;">E2E ID</th>
+                                    <th style="padding: 8px 12px; text-align: center; border-bottom: 1px solid var(--border); font-weight: 600;">Date</th>
+                                    <th style="padding: 8px 12px; text-align: center; border-bottom: 1px solid var(--border); font-weight: 600;">Status</th>
+                                    <th style="padding: 8px 12px; text-align: center; border-bottom: 1px solid var(--border); font-weight: 600;">Time Spent (in Hrs)</th>
+                                    <th style="padding: 8px 12px; text-align: center; border-bottom: 1px solid var(--border); font-weight: 600;">Info</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportTableBody">
+                                <!-- Dynamic rows -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div style="display: flex; justify-content: flex-end; gap: 10px; padding-top: 6px; flex-wrap: wrap;">
+                        <button class="btn" onclick="copyHtmlReportAll()"><i class="ti ti-copy"></i> Copy All</button>
+                        <button class="btn primary" onclick="exportHtmlReportExcel()" style="background: #10b981; border-color: #059669;"><i class="ti ti-file-spreadsheet"></i> Save as Excel</button>
+                    </div>
+                </div>
+            </div>
+            <div class="dialog-actions">
+                <button class="btn" onclick="closeReportsModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="snackbar" id="snackbar">
+        <i id="snackbarIcon" class="ti ti-info-circle"></i>
+        <span id="snackbarText">Message</span>
+    </div>
+
+    <script>
+        const DEFAULT_TEMPLATE = `E2E ID : {E2E_ID}\nInfo   : {INFO}\nStatus : {STATUS}\nDate   : {DATE}\n\n{TABLE}`;
+        
+        const DEFAULT_STATUSES = [
+            { id: 'status_open', name: 'Open', color: '#475569', bgColor: '#f1f5f9' },
+            { id: 'status_in_progress', name: 'In Progress', color: '#b45309', bgColor: '#fef3c7' },
+            { id: 'status_failed', name: 'Failed', color: '#b91c1c', bgColor: '#fee2e2' },
+            { id: 'status_passed', name: 'Passed', color: '#047857', bgColor: '#d1fae5' }
+        ];
+
+        const BASE_COLUMNS = [
+            { id: "customerType", name: "Cust type", visible: true, copyable: true, isCustom: false, width: 110, align: 'left' },
+            { id: "customerNumber", name: "Cust Num", visible: true, copyable: true, isCustom: false, width: 120, align: 'left' },
+            { id: "cvr", name: "CVR / CPR", visible: true, copyable: true, isCustom: false, width: 110, align: 'left' },
+            { id: "address", name: "Address", visible: true, copyable: true, isCustom: false, width: 220, align: 'left' },
+            { id: "quote", name: "Quote", visible: true, copyable: true, isCustom: false, width: 90, align: 'left' },
+            { id: "lid", name: "LID/Phone No", visible: true, copyable: true, isCustom: false, width: 130, align: 'left' },
+            { id: "order", name: "Order No", visible: true, copyable: true, isCustom: false, width: 110, align: 'left' },
+            { id: "tlo", name: "TLO", visible: true, copyable: true, isCustom: false, width: 120, align: 'left' }
+        ];
+
+        const defaultData = {
+            settings: {
+                profileName: "",
+                fontSizes: { header: 16, quickCopy: 11, tableHeader: 11, tableFields: 11, general: 12, buttons: 11 },
+                notes: ["Customer Created", "Invoice Generated", "Check portal: https://google.com"],
+                globalNotes: "",
+                notesHeight: "90px", 
+                statuses: DEFAULT_STATUSES,
+                columns: [...BASE_COLUMNS],
+                copyTemplate: DEFAULT_TEMPLATE,
+                templateHistory: [DEFAULT_TEMPLATE],
+                colWidths: {}
+            },
+            records: []
+        };
+
+        let appData = JSON.parse(JSON.stringify(defaultData));
+        let fileHandle = null;
+        let saveTimeout = null;
+
+        function getToday() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+
+        const DOM = {
+            notesContainerWrapper: document.getElementById('notesContainerWrapper'),
+            notesRendered: document.getElementById('notesRenderedView'),
+            notesEditArea: document.getElementById('notesEditArea'),
+            globalNotesArea: document.getElementById('globalNotesArea'),
+            btnToggleNotesEdit: document.getElementById('btnToggleNotesEdit'),
+            e2eContainer: document.getElementById('e2eContainer'),
+            btnSettings: document.getElementById('btnSettings'),
+            settingsOverlay: document.getElementById('settingsOverlay'),
+            btnCloseSettings: document.getElementById('btnCloseSettings'),
+            btnCreateFile: document.getElementById('btnCreateFile'),
+            btnOpenFile: document.getElementById('btnOpenFile'),
+            storagePathInfo: document.getElementById('storagePathInfo'),
+            columnManagerContainer: document.getElementById('columnManagerContainer'),
+            statusManagerContainer: document.getElementById('statusManagerContainer'),
+            btnAddColumn: document.getElementById('btnAddColumn'),
+            inputCopyTemplate: document.getElementById('inputCopyTemplate'),
+            templateHistorySelect: document.getElementById('templateHistorySelect'),
+            btnSaveTemplate: document.getElementById('btnSaveTemplate'),
+            filterDate: document.getElementById('filterDate'),
+            filterTable: document.getElementById('filterTable'),
+            saveStatus: document.getElementById('saveStatus'),
+            inputProfileName: document.getElementById('inputProfileName'),
+            fsHeader: document.getElementById('fsHeader'),
+            fsQuick: document.getElementById('fsQuick'),
+            fsTh: document.getElementById('fsTh'),
+            fsTd: document.getElementById('fsTd'),
+            fsButtons: document.getElementById('fsButtons'),
+            fsGen: document.getElementById('fsGen'),
+            headerAppName: document.getElementById('headerAppName'),
+            btnAddE2E: document.getElementById('btnAddE2E'),
+            btnExpandAll: document.getElementById('btnExpandAll'),
+            btnCollapseAll: document.getElementById('btnCollapseAll'),
+            btnClearData: document.getElementById('btnClearData'),
+            btnFullReset: document.getElementById('btnFullReset'),
+            btnReports: document.getElementById('btnReports'),
+            reportsOverlay: document.getElementById('reportsOverlay'),
+            btnCloseReportsOverlay: document.getElementById('btnCloseReportsOverlay')
+        };
+
+        // IndexedDB Simple Key-Value Helper
+        const idb = {
+            async getDB() {
+                return new Promise((res, rej) => {
+                    const req = indexedDB.open('E2E_Data_Manager_DB', 1);
+                    req.onupgradeneeded = () => {
+                        const db = req.result;
+                        if (!db.objectStoreNames.contains('cache')) db.createObjectStore('cache');
+                        if (!db.objectStoreNames.contains('config')) db.createObjectStore('config');
+                    };
+                    req.onsuccess = () => res(req.result);
+                    req.onerror = () => rej(req.error);
+                });
+            },
+            async get(store, key) {
+                const db = await this.getDB();
+                return new Promise((res, rej) => {
+                    const tx = db.transaction(store, 'readonly');
+                    const req = tx.objectStore(store).get(key);
+                    req.onsuccess = () => res(req.result);
+                    req.onerror = () => rej(req.error);
+                });
+            },
+            async set(store, key, val) {
+                const db = await this.getDB();
+                return new Promise((res, rej) => {
+                    const tx = db.transaction(store, 'readwrite');
+                    const req = tx.objectStore(store).put(val, key);
+                    req.onsuccess = () => res();
+                    req.onerror = () => rej(req.error);
+                });
+            }
+        };
+
+        async function init() {
+            try {
+                const cached = await idb.get('cache', 'appData');
+                if (cached && cached.settings) {
+                    appData = cached;
+                }
+            } catch (e) {}
+
+            setupEventListeners();
+            if (DOM.filterDate) DOM.filterDate.value = getToday();
+            updateUI();
+            loadPersistedHandle();
+        }
+
+        function setupEventListeners() {
+            DOM.saveStatus.addEventListener('click', connectOrRequestFilePermission);
+            DOM.btnSettings.addEventListener('click', openSettings);
+            DOM.btnCloseSettings.addEventListener('click', applyAndCloseSettings);
+            if (DOM.btnReports) DOM.btnReports.addEventListener('click', openReportsModal);
+            if (DOM.btnCloseReportsOverlay) DOM.btnCloseReportsOverlay.addEventListener('click', closeReportsModal);
+            DOM.btnCreateFile.addEventListener('click', createNewStorageFile);
+            DOM.btnOpenFile.addEventListener('click', openExistingStorageFile);
+            DOM.btnAddColumn.addEventListener('click', addNewColumn);
+            DOM.btnClearData.addEventListener('click', clearDataOnly);
+            DOM.btnFullReset.addEventListener('click', fullReset);
+            
+            document.getElementById('btnExportJson').addEventListener('click', () => exportJSON(false));
+            document.getElementById('btnBackup').addEventListener('click', () => exportJSON(true));
+
+            DOM.filterTable.addEventListener('input', renderTable);
+            DOM.filterDate.addEventListener('change', renderTable);
+            
+            document.getElementById('btnClearFilter').addEventListener('click', () => {
+                DOM.filterTable.value = '';
+                DOM.filterDate.value = '';
+                renderTable();
+            });
+
+            document.getElementById('btnAddE2E').addEventListener('click', addNewE2E);
+            if (DOM.btnExpandAll) {
+                DOM.btnExpandAll.addEventListener('click', () => {
+                    appData.records.forEach(r => r.isExpanded = true);
+                    triggerAutoSave();
+                    renderTable();
+                });
+            }
+            if (DOM.btnCollapseAll) {
+                DOM.btnCollapseAll.addEventListener('click', () => {
+                    appData.records.forEach(r => r.isExpanded = false);
+                    triggerAutoSave();
+                    renderTable();
+                });
+            }
+
+            DOM.btnToggleNotesEdit.addEventListener('click', toggleNotesEditMode);
+
+            DOM.notesEditArea.addEventListener('blur', saveNotesFromEditArea);
+
+            DOM.globalNotesArea.addEventListener('input', () => {
+                appData.settings.globalNotes = DOM.globalNotesArea.value;
+                triggerAutoSave();
+            });
+
+            DOM.btnSaveTemplate.addEventListener('click', () => {
+                const t = DOM.inputCopyTemplate.value;
+                if (t) {
+                    if (!appData.settings.templateHistory) appData.settings.templateHistory = [];
+                    if (!appData.settings.templateHistory.includes(t)) {
+                        appData.settings.templateHistory.unshift(t);
+                        triggerAutoSave();
+                        populateTemplateHistory();
+                        showSnackbar("Template saved to history", "success");
+                    }
+                }
+            });
+
+            DOM.templateHistorySelect.addEventListener('change', (e) => {
+                if (e.target.value) {
+                    DOM.inputCopyTemplate.value = e.target.value;
+                }
+            });
+
+            DOM.e2eContainer.addEventListener('input', handleTableInputs);
+
+            setupNotesResizerObserver();
+        }
+
+        function toggleNotesEditMode() {
+            const isEditing = DOM.notesEditArea.style.display === 'block';
+            if (isEditing) {
+                saveNotesFromEditArea();
+            } else {
+                DOM.notesRendered.style.display = 'none';
+                DOM.notesEditArea.style.display = 'block';
+                DOM.notesEditArea.value = appData.settings.notes.join('\n');
+                DOM.notesEditArea.focus();
+                DOM.btnToggleNotesEdit.innerHTML = `<i class="ti ti-check" style="font-size: 16px;"></i>`;
+            }
+        }
+
+        function saveNotesFromEditArea() {
+            if (DOM.notesEditArea.style.display === 'block') {
+                const lines = DOM.notesEditArea.value.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+                appData.settings.notes = lines;
+                DOM.notesEditArea.style.display = 'none';
+                DOM.notesRendered.style.display = 'block';
+                DOM.btnToggleNotesEdit.innerHTML = `<i class="ti ti-edit" style="font-size: 16px;"></i>`;
+                triggerAutoSave();
+                renderNotes();
+            }
+        }
+
+        function setupNotesResizerObserver() {
+            if (window.ResizeObserver) {
+                let resizeTimer;
+                let isProgrammatic = false;
+                const observer = new ResizeObserver(entries => {
+                    if (isProgrammatic) return;
+                    for (let entry of entries) {
+                        const target = entry.target;
+                        const newH = target.offsetHeight;
+                        if (newH >= 35) {
+                            const heightStr = newH + "px";
+                            const wrapper1 = DOM.notesContainerWrapper;
+                            const globalArea = document.getElementById('globalNotesArea');
+
+                            isProgrammatic = true;
+                            if (target === wrapper1 && globalArea) {
+                                globalArea.style.height = heightStr;
+                            } else if (target === globalArea && wrapper1) {
+                                wrapper1.style.height = heightStr;
+                            }
+
+                            requestAnimationFrame(() => {
+                                isProgrammatic = false;
+                            });
+
+                            if (appData.settings.notesHeight !== heightStr) {
+                                appData.settings.notesHeight = heightStr;
+                                clearTimeout(resizeTimer);
+                                resizeTimer = setTimeout(() => {
+                                    triggerAutoSave();
+                                }, 300);
+                            }
+                        }
+                    }
+                });
+                if (DOM.notesContainerWrapper) observer.observe(DOM.notesContainerWrapper);
+                const globalArea = document.getElementById('globalNotesArea');
+                if (globalArea) observer.observe(globalArea);
+            }
+        }
+
+        function extractUrls(text) {
+            if(!text) return [];
+            return text.match(/(https?:\/\/[^\s]+|www\.[^\s]+)/gi) || [];
+        }
+
+        function formatUrl(url) {
+            if(!url) return '';
+            let clean = url.trim();
+            if(!clean.startsWith('http://') && !clean.startsWith('https://')) clean = 'https://' + clean;
+            return clean;
+        }
+
+        function renderNotes() {
+            const savedH = appData.settings.notesHeight || "90px";
+            if (DOM.notesContainerWrapper) DOM.notesContainerWrapper.style.height = savedH;
+            const globalArea = document.getElementById('globalNotesArea');
+            if (globalArea) globalArea.style.height = savedH;
+
+            DOM.notesRendered.innerHTML = appData.settings.notes.length > 0 
+            ? appData.settings.notes.map(note => {
+                const urls = extractUrls(note);
+                const hasUrl = urls.length > 0;
+                return `
+                <div class="note-line">
+                    <div class="note-line-content">
+                        <i class="ti ${hasUrl ? 'ti-link' : 'ti-circle-filled'}" style="font-size:14px; color: var(--primary);"></i>
+                        <span>${escapeHTML(note)}</span>
+                    </div>
+                    <div class="note-actions">
+                        ${hasUrl ? `<button class="note-btn" onclick="openLink('${escapeHTML(urls[0])}')"><i class="ti ti-external-link" style="font-size:12px;"></i> Open</button>` : ''}
+                        <button class="icon-btn" onclick="copyText('${escapeHTML(note).replace(/'/g, "\\'")}')" title="Copy"><i class="ti ti-copy" style="font-size:14px;"></i></button>
+                    </div>
+                </div>`;
+            }).join('') 
+            : '<div style="padding: 4px 6px; color: var(--on-surface-variant); font-style: italic;">No info items found. Click Edit Info to add.</div>';
+
+            DOM.globalNotesArea.value = appData.settings.globalNotes || '';
+        }
+
+        function openLink(url) {
+            const clean = formatUrl(url);
+            if(clean) window.open(clean, '_blank');
+        }
+
+        function renderTable() {
+            let records = appData.records || [];
+            
+            const dateVal = DOM.filterDate.value;
+            if (dateVal) records = records.filter(r => r.date === dateVal);
+            
+            const filterVal = DOM.filterTable.value.toLowerCase();
+            if (filterVal) records = records.filter(r => JSON.stringify(r).toLowerCase().includes(filterVal));
+            
+            if (records.length === 0) {
+                DOM.e2eContainer.innerHTML = `<div style="text-align:center; padding: 40px; color: var(--on-surface-variant);">No records found. Click 'Add E2E Record' to create one.</div>`;
+                return;
+            }
+
+            const cols = appData.settings.columns.filter(c => c.visible !== false);
+            const statuses = appData.settings.statuses || DEFAULT_STATUSES;
+            
+            DOM.e2eContainer.innerHTML = records.map(e2e => {
+                const currentStatus = e2e.status || 'Open';
+                const statusObj = statuses.find(s => s.name.toLowerCase() === currentStatus.toLowerCase()) || statuses[0];
+                const isExpanded = e2e.isExpanded === true;
+
+                return `
+                <div class="e2e-card" data-id="${e2e.id}">
+                    <div class="e2e-header" onclick="toggleExpand(this, '${e2e.id}')">
+                        <div class="e2e-title">
+                            <span class="drag-handle" title="Drag to reorder"><i class="ti ti-grip-vertical" style="font-size: 18px;"></i></span>
+                            <i class="ti ti-folder" style="font-size: 18px; color: var(--primary);"></i>
+                            
+                            <div class="resizable-input-wrap" style="width: ${e2e.e2eIdWidth || 400}px;">
+                                <input type="text" class="e2e-id-input" style="width:100%;" value="${escapeHTML(e2e.e2eId)}" placeholder="E2E ID..." onclick="event.stopPropagation()">
+                                <button class="icon-btn" style="position: absolute; right: 8px;" onclick="openLink('${escapeHTML(e2e.e2eId)}'); event.stopPropagation();" title="Open Link"><i class="ti ti-external-link" style="font-size: 16px;"></i></button>
+                                <div class="header-field-resizer" onmousedown="initHeaderFieldResize(event, '${e2e.id}', 'e2eIdWidth')" onclick="event.stopPropagation()" title="Drag to adjust E2E ID width"></div>
+                            </div>
+                            
+                            <div class="resizable-input-wrap" style="width: ${e2e.infoWidth || 160}px; max-width: 50vw;">
+                                <input type="text" class="e2e-info-input" style="width:100%;" value="${escapeHTML(e2e.info || '')}" placeholder="Info..." onclick="event.stopPropagation()">
+                                <button class="icon-btn" style="position: absolute; right: 8px;" onclick="openLink('${escapeHTML(e2e.info || '')}'); event.stopPropagation();" title="Open Link"><i class="ti ti-external-link" style="font-size: 16px;"></i></button>
+                                <div class="header-field-resizer" onmousedown="initHeaderFieldResize(event, '${e2e.id}', 'infoWidth')" onclick="event.stopPropagation()" title="Drag to adjust Info width"></div>
+                            </div>
+
+                            <input type="date" class="e2e-date-input" value="${escapeHTML(e2e.date)}" onclick="event.stopPropagation()">
+
+                            <select class="e2e-status-select" onchange="updateE2EStatus('${e2e.id}', this.value); event.stopPropagation();" onclick="event.stopPropagation()" style="color: ${statusObj.color}; background-color: ${statusObj.bgColor}; border-color: ${statusObj.color}40;">
+                                ${statuses.map(st => `
+                                    <option value="${escapeHTML(st.name)}" ${currentStatus === st.name ? 'selected' : ''} style="color:${st.color}; background-color:${st.bgColor}">
+                                        ${escapeHTML(st.name)}
+                                    </option>
+                                `).join('')}
+                            </select>
+
+                            <input type="text" class="e2e-timespent-input" style="width: 60px; text-align: center; padding: 2px 6px; font-size: 11px; font-weight: 600; border-radius: 6px; border: 1px solid var(--border); background: #ffffff;" value="${escapeHTML(e2e.timeSpent !== undefined && e2e.timeSpent !== null ? String(e2e.timeSpent) : '')}" placeholder="Hours" title="Time Spent (Hours)" onclick="event.stopPropagation()">
+                        </div>
+                        <div style="display:flex; gap:4px; align-items:center;" onclick="event.stopPropagation()">
+                            <button class="icon-btn" onclick="duplicateE2E('${e2e.id}')" title="Duplicate E2E Record"><i class="ti ti-files" style="font-size: 16px; color: var(--primary);"></i></button>
+                            <button class="icon-btn" onclick="moveE2E('${e2e.id}', -1)" title="Move E2E Up"><i class="ti ti-arrow-up" style="font-size: 16px;"></i></button>
+                            <button class="icon-btn" onclick="moveE2E('${e2e.id}', 1)" title="Move E2E Down"><i class="ti ti-arrow-down" style="font-size: 16px;"></i></button>
+                            <button class="btn" onclick="copyE2E('${e2e.id}')"><i class="ti ti-copy" style="font-size: 14px;"></i> Copy</button>
+                            <button class="icon-btn" onclick="toggleNotes('${e2e.id}')" title="Extra Info"><i class="ti ti-file-text" style="font-size: 16px;"></i></button>
+                            <button class="icon-btn danger" onclick="deleteE2E('${e2e.id}')"><i class="ti ti-trash" style="font-size: 16px;"></i></button>
+                            <button class="icon-btn" onclick="toggleExpandCard('${e2e.id}')" title="${isExpanded ? 'Collapse' : 'Expand'}"><i class="ti ${isExpanded ? 'ti-chevron-down' : 'ti-chevron-right'}" style="font-size: 16px;"></i></button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive e2e-body" style="display: ${isExpanded ? 'block' : 'none'};">
+                        <table>
+                            <thead>
+                                <tr>
+                                    ${cols.map(col => `<th style="width: ${col.width || 120}px" class="align-${col.align || 'left'}">${col.name}<div class="resizer"></div></th>`).join('')}
+                                    <th style="width: 65px;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${(e2e.customers || []).map(c => `
+                                <tr data-cid="${c.id}">
+                                    ${cols.map(col => {
+                                        const val = col.isCustom ? ((c.customFields||{})[col.id] || '') : (c[col.id] || '');
+                                        return `<td><div class="cell-wrapper"><input type="text" class="align-${col.align || 'left'}" data-col="${col.id}" data-custom="${col.isCustom ? 'true' : 'false'}" value="${escapeHTML(val)}"><i class="ti ti-copy cell-copy" onclick="copyCell(this)"></i></div></td>`;
+                                    }).join('')}
+                                    <td>
+                                        <div class="row-actions">
+                                            <button class="icon-btn" onclick="duplicateRow('${e2e.id}', '${c.id}')"><i class="ti ti-copy" style="font-size: 14px;"></i></button>
+                                            <button class="icon-btn danger" onclick="deleteRow('${e2e.id}', '${c.id}')"><i class="ti ti-circle-minus" style="font-size: 14px;"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>`).join('')}
+                                <tr>
+                                    <td colspan="100%" style="text-align: center; padding: 8px; background: var(--surface-secondary);">
+                                        <button class="btn" onclick="addRow('${e2e.id}')"><i class="ti ti-plus" style="font-size: 14px;"></i> Add Customer Row</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="e2e-extra-notes" id="notes-${e2e.id}">
+                        <div style="font-weight: 600; margin-bottom: 6px; color: var(--primary);">Extra Information & Notes</div>
+                        <textarea placeholder="Type notes here...">${escapeHTML(e2e.notes || '')}</textarea>
+                    </div>
+                </div>`;
+            }).join('');
+
+            initE2EDragAndDrop();
+            initColumnResizers();
+        }
+
+        window.initHeaderFieldResize = function(e, e2eId, field) {
+            e.preventDefault(); e.stopPropagation();
+            const e2e = appData.records.find(r => r.id === e2eId);
+            if (!e2e) return;
+            const startX = e.clientX;
+            const wrap = e.target.parentElement;
+            const startW = wrap.offsetWidth;
+
+            const onMouseMove = (moveEvent) => {
+                const width = Math.max(80, startW + (moveEvent.clientX - startX));
+                wrap.style.width = width + 'px';
+                e2e[field] = width;
+            };
+
+            const onMouseUp = () => {
+                document.removeEventListener('mousemove', onMouseMove);
+                document.removeEventListener('mouseup', onMouseUp);
+                triggerAutoSave();
+            };
+
+            document.addEventListener('mousemove', onMouseMove);
+            document.addEventListener('mouseup', onMouseUp);
+        };
+
+        window.updateE2EStatus = function(e2eId, newStatus) {
+            const e2e = appData.records.find(r => r.id === e2eId);
+            if (e2e) {
+                e2e.status = newStatus;
+                triggerAutoSave();
+                renderTable();
+            }
+        };
+
+        window.moveE2E = function(e2eId, dir) {
+            const idx = appData.records.findIndex(r => r.id === e2eId);
+            if (idx === -1) return;
+            const targetIdx = idx + dir;
+            if (targetIdx < 0 || targetIdx >= appData.records.length) return;
+            const temp = appData.records[idx];
+            appData.records[idx] = appData.records[targetIdx];
+            appData.records[targetIdx] = temp;
+            triggerAutoSave();
+            renderTable();
+        };
+
+        window.duplicateE2E = function(e2eId) {
+            const idx = appData.records.findIndex(r => r.id === e2eId);
+            if (idx === -1) return;
+            const orig = appData.records[idx];
+            const cloned = JSON.parse(JSON.stringify(orig));
+            cloned.id = 'e2e_' + Math.random().toString(36).substr(2, 9);
+            cloned.date = getToday();
+            cloned.status = 'Open';
+            
+            if (Array.isArray(cloned.customers)) {
+                cloned.customers = cloned.customers.map((c, i) => ({
+                    ...c,
+                    id: 'c_' + Math.random().toString(36).substr(2, 9) + '_' + i
+                }));
+            }
+
+            appData.records.splice(idx + 1, 0, cloned);
+            triggerAutoSave();
+            renderTable();
+            showSnackbar("E2E Record duplicated with today's date & Open status", "success");
+        };
+
+        function initE2EDragAndDrop() {
+            const cards = document.querySelectorAll('.e2e-card');
+            cards.forEach(card => {
+                const handle = card.querySelector('.drag-handle');
+                if (handle) {
+                    handle.addEventListener('mousedown', () => card.setAttribute('draggable', 'true'));
+                    handle.addEventListener('mouseup', () => card.removeAttribute('draggable'));
+                }
+                card.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', card.dataset.id);
+                    card.style.opacity = '0.5';
+                });
+                card.addEventListener('dragend', () => {
+                    card.removeAttribute('draggable');
+                    card.style.opacity = '1';
+                });
+                card.addEventListener('dragover', (e) => e.preventDefault());
+                card.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    const draggedId = e.dataTransfer.getData('text/plain');
+                    const targetId = card.dataset.id;
+                    if (draggedId && targetId && draggedId !== targetId) {
+                        const draggedIdx = appData.records.findIndex(r => r.id === draggedId);
+                        const targetIdx = appData.records.findIndex(r => r.id === targetId);
+                        if (draggedIdx !== -1 && targetIdx !== -1) {
+                            const item = appData.records.splice(draggedIdx, 1)[0];
+                            appData.records.splice(targetIdx, 0, item);
+                            triggerAutoSave();
+                            renderTable();
+                        }
+                    }
+                });
+            });
+        }
+
+        function initColumnResizers() {
+            const resizers = document.querySelectorAll('.resizer');
+            resizers.forEach((resizer, colIdx) => {
+                let startX, startWidth, th;
+                const onMouseMove = (e) => {
+                    const width = Math.max(60, startWidth + (e.clientX - startX));
+                    th.style.width = width + 'px';
+                    const colId = appData.settings.columns.filter(c => c.visible !== false)[colIdx]?.id;
+                    if (colId) {
+                        const col = appData.settings.columns.find(c => c.id === colId);
+                        if (col) col.width = width;
+                    }
+                };
+                const onMouseUp = () => {
+                    document.removeEventListener('mousemove', onMouseMove);
+                    document.removeEventListener('mouseup', onMouseUp);
+                    resizer.classList.remove('resizing');
+                    triggerAutoSave();
+                };
+                resizer.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    startX = e.clientX;
+                    th = resizer.parentElement;
+                    startWidth = th.offsetWidth;
+                    resizer.classList.add('resizing');
+                    document.addEventListener('mousemove', onMouseMove);
+                    document.addEventListener('mouseup', onMouseUp);
+                });
+            });
+        }
+
+        window.copyCell = function(btn) { copyText(btn.previousElementSibling.value); }
+        window.insertTag = function(tag) { DOM.inputCopyTemplate.value += tag; }
+
+        function openSettings() {
+            DOM.inputProfileName.value = appData.settings.profileName || "";
+            const fs = appData.settings.fontSizes || {};
+            DOM.fsHeader.value = fs.header || 16;
+            DOM.fsQuick.value = fs.quickCopy || 11;
+            DOM.fsTh.value = fs.tableHeader || 11;
+            DOM.fsTd.value = fs.tableFields || 11;
+            DOM.fsButtons.value = fs.buttons || 11;
+            DOM.fsGen.value = fs.general || 12;
+            DOM.inputCopyTemplate.value = appData.settings.copyTemplate || DEFAULT_TEMPLATE;
+            populateTemplateHistory();
+            renderColumnManager();
+            renderCopyTemplateColumns();
+            renderStatusManager();
+            DOM.settingsOverlay.classList.add('active');
+        }
+
+        function populateTemplateHistory() {
+            DOM.templateHistorySelect.innerHTML = `<option value="">-- Load a saved template --</option>` + 
+                (appData.settings.templateHistory || []).map(t => `<option value="${escapeHTML(t)}">${escapeHTML(t.substring(0, 50))}...</option>`).join('');
+
+            const listEl = document.getElementById('templateHistoryList');
+            if (listEl) {
+                if (!appData.settings.templateHistory || appData.settings.templateHistory.length === 0) {
+                    listEl.innerHTML = `<div style="text-align: center; color: var(--on-surface-variant); padding: 8px; font-size: 11px;">No saved templates in history.</div>`;
+                } else {
+                    listEl.innerHTML = appData.settings.templateHistory.map((t, idx) => `
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 4px 6px; border-bottom: 1px solid var(--border); font-size: 11px; font-family: 'JetBrains Mono', monospace;">
+                            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; margin-right: 8px;" title="${escapeHTML(t)}">${escapeHTML(t.replace(/\n/g, ' ↵ '))}</span>
+                            <div style="display: flex; gap: 4px; align-items: center;">
+                                <button class="btn" style="padding: 1px 6px; font-size: 10px;" onclick="loadTemplateHistory(${idx})">Load</button>
+                                <button class="icon-btn danger" style="padding: 1px;" onclick="deleteTemplateHistoryIndex(${idx})" title="Delete"><i class="ti ti-trash" style="font-size: 14px;"></i></button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+        }
+
+        window.loadTemplateHistory = function(idx) {
+            if (appData.settings.templateHistory && appData.settings.templateHistory[idx]) {
+                DOM.inputCopyTemplate.value = appData.settings.templateHistory[idx];
+                showSnackbar("Template loaded", "info");
+            }
+        };
+
+        window.deleteTemplateHistoryIndex = function(idx) {
+            if (confirm("Delete this saved template from history?")) {
+                appData.settings.templateHistory.splice(idx, 1);
+                triggerAutoSave();
+                populateTemplateHistory();
+                showSnackbar("Template deleted", "info");
+            }
+        };
+
+        window.deleteSelectedTemplateHistory = function() {
+            const val = DOM.templateHistorySelect.value;
+            if (!val) {
+                alert("Please select a template from the dropdown list to delete.");
+                return;
+            }
+            if (confirm("Delete selected template from saved history?")) {
+                appData.settings.templateHistory = (appData.settings.templateHistory || []).filter(t => t !== val);
+                triggerAutoSave();
+                populateTemplateHistory();
+                showSnackbar("Template deleted", "info");
+            }
+        };
+
+        function renderCopyTemplateColumns() {
+            const container = document.getElementById('templateColumnsPicker');
+            if (!container) return;
+            container.innerHTML = appData.settings.columns.map(col => {
+                const isCopy = col.copyable !== false;
+                return `<span class="tag-pill" style="${isCopy ? 'background:#d1fae5; color:#065f46; border:1px solid #a7f3d0;' : 'background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;'}" onclick="toggleColCopy('${col.id}')">
+                    ${isCopy ? '✓' : '✗'} ${escapeHTML(col.name)}
+                </span>`;
+            }).join('');
+        }
+
+        function renderColumnManager() {
+            DOM.columnManagerContainer.innerHTML = appData.settings.columns.map((col, idx) => `
+                <div class="col-manager-item">
+                    <button class="icon-btn" onclick="moveCol(${idx}, -1)"><i class="ti ti-arrow-up" style="font-size: 16px;"></i></button>
+                    <button class="icon-btn" onclick="moveCol(${idx}, 1)"><i class="ti ti-arrow-down" style="font-size: 16px;"></i></button>
+                    <button class="icon-btn" onclick="toggleColVis('${col.id}')" title="${col.visible !== false ? 'Visible in Table' : 'Hidden from Table'}"><i class="ti ${col.visible !== false ? 'ti-eye' : 'ti-eye-off'}" style="font-size: 16px;"></i></button>
+                    <button class="icon-btn ${col.copyable !== false ? '' : 'danger'}" onclick="toggleColCopy('${col.id}')" title="${col.copyable !== false ? 'Include in Copy {TABLE}' : 'Excluded from Copy {TABLE}'}"><i class="ti ${col.copyable !== false ? 'ti-copy' : 'ti-square-x'}" style="font-size: 16px;"></i></button>
+                    <input type="text" class="form-control" value="${escapeHTML(col.name)}" onchange="updateColName('${col.id}', this.value)">
+                    <div class="align-selector">
+                        <button class="align-btn ${col.align === 'left' || !col.align ? 'active' : ''}" onclick="setColAlign('${col.id}', 'left')">L</button>
+                        <button class="align-btn ${col.align === 'center' ? 'active' : ''}" onclick="setColAlign('${col.id}', 'center')">C</button>
+                        <button class="align-btn ${col.align === 'right' ? 'active' : ''}" onclick="setColAlign('${col.id}', 'right')">R</button>
+                    </div>
+                    ${col.isCustom ? `<button class="icon-btn danger" onclick="deleteCol('${col.id}')"><i class="ti ti-trash" style="font-size: 16px;"></i></button>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function renderStatusManager() {
+            const list = appData.settings.statuses || DEFAULT_STATUSES;
+            DOM.statusManagerContainer.innerHTML = list.map(st => `
+                <div class="status-config-item">
+                    <span class="status-pill-preview" style="color: ${st.color}; background-color: ${st.bgColor}; border-color: ${st.color}40;">${escapeHTML(st.name || 'Status')}</span>
+                    <input type="text" class="form-control" style="width: 130px;" value="${escapeHTML(st.name)}" placeholder="Status Name" onchange="updateStatusName('${st.id}', this.value)">
+                    
+                    <label style="font-size: 10px; font-weight: 500;">Text:
+                        <input type="color" value="${st.color}" onchange="updateStatusColor('${st.id}', 'color', this.value)" style="cursor:pointer; vertical-align:middle;">
+                    </label>
+
+                    <label style="font-size: 10px; font-weight: 500;">BG:
+                        <input type="color" value="${st.bgColor}" onchange="updateStatusColor('${st.id}', 'bgColor', this.value)" style="cursor:pointer; vertical-align:middle;">
+                    </label>
+
+                    <button class="icon-btn danger" onclick="deleteStatusOption('${st.id}')" title="Delete Status"><i class="ti ti-trash" style="font-size: 16px;"></i></button>
+                </div>
+            `).join('');
+        }
+
+        window.updateStatusName = function(id, name) {
+            const st = (appData.settings.statuses || DEFAULT_STATUSES).find(s => s.id === id);
+            if (st) { st.name = name; renderStatusManager(); }
+        };
+
+        window.updateStatusColor = function(id, prop, val) {
+            const st = (appData.settings.statuses || DEFAULT_STATUSES).find(s => s.id === id);
+            if (st) { st[prop] = val; renderStatusManager(); }
+        };
+
+        window.addNewStatusOption = function() {
+            if (!appData.settings.statuses) appData.settings.statuses = JSON.parse(JSON.stringify(DEFAULT_STATUSES));
+            appData.settings.statuses.push({
+                id: 'status_' + Math.random().toString(36).substr(2, 9),
+                name: 'New Status',
+                color: '#6366f1',
+                bgColor: '#e0e7ff'
+            });
+            renderStatusManager();
+        };
+
+        window.deleteStatusOption = function(id) {
+            if (appData.settings.statuses.length <= 1) {
+                alert("You must keep at least one status option.");
+                return;
+            }
+            appData.settings.statuses = appData.settings.statuses.filter(s => s.id !== id);
+            renderStatusManager();
+        };
+
+        window.moveCol = function(idx, dir) {
+            const target = idx + dir;
+            if(target < 0 || target >= appData.settings.columns.length) return;
+            const temp = appData.settings.columns[idx];
+            appData.settings.columns[idx] = appData.settings.columns[target];
+            appData.settings.columns[target] = temp;
+            renderColumnManager();
+        };
+        window.toggleColVis = function(id) { const c = appData.settings.columns.find(x => x.id === id); if(c) { c.visible = c.visible === false; renderColumnManager(); } };
+        window.toggleColCopy = function(id) { const c = appData.settings.columns.find(x => x.id === id); if(c) { c.copyable = c.copyable === false; renderColumnManager(); renderCopyTemplateColumns(); } };
+        window.updateColName = function(id, name) { const c = appData.settings.columns.find(x => x.id === id); if(c) c.name = name; };
+        window.setColAlign = function(id, align) { const c = appData.settings.columns.find(x => x.id === id); if(c) { c.align = align; renderColumnManager(); } };
+        window.deleteCol = function(id) { appData.settings.columns = appData.settings.columns.filter(x => x.id !== id); renderColumnManager(); };
+        
+        function addNewColumn() {
+            const newId = 'f_' + Math.random().toString(36).substr(2, 9);
+            appData.settings.columns.push({ id: newId, name: 'New Custom Field', visible: true, isCustom: true, width: 130, align: 'left' });
+            renderColumnManager();
+        }
+
+        function cancelSettings() { DOM.settingsOverlay.classList.remove('active'); renderTable(); }
+
+        function applyAndCloseSettings() {
+            DOM.settingsOverlay.classList.remove('active');
+            appData.settings.profileName = DOM.inputProfileName.value.trim();
+            appData.settings.fontSizes = {
+                header: parseInt(DOM.fsHeader.value) || 16,
+                quickCopy: parseInt(DOM.fsQuick.value) || 11,
+                tableHeader: parseInt(DOM.fsTh.value) || 11,
+                tableFields: parseInt(DOM.fsTd.value) || 11,
+                buttons: parseInt(DOM.fsButtons.value) || 11,
+                general: parseInt(DOM.fsGen.value) || 12
+            };
+            appData.settings.copyTemplate = DOM.inputCopyTemplate.value || DEFAULT_TEMPLATE;
+            triggerAutoSave(); updateUI();
+        }
+
+        function updateUI() {
+            applyPersonalization(); renderNotes(); renderTable();
+        }
+
+        function applyPersonalization() {
+            DOM.headerAppName.innerText = appData.settings.profileName ? `E2E Data Manager for ${appData.settings.profileName}` : `E2E Data Manager`;
+            const fs = appData.settings.fontSizes || {};
+            document.documentElement.style.setProperty('--fs-header', `${fs.header || 16}px`);
+            document.documentElement.style.setProperty('--fs-quick-copy', `${fs.quickCopy || 11}px`);
+            document.documentElement.style.setProperty('--fs-table-header', `${fs.tableHeader || 11}px`);
+            document.documentElement.style.setProperty('--fs-table-fields', `${fs.tableFields || 11}px`);
+            document.documentElement.style.setProperty('--fs-buttons', `${fs.buttons || 11}px`);
+            document.documentElement.style.setProperty('--fs-general', `${fs.general || 12}px`);
+        }
+
+        function addNewE2E() {
+            appData.records.unshift({ id: 'e2e_' + Math.random().toString(36).substr(2, 9), date: getToday(), e2eId: '', info: '', status: 'Open', notes: '', isExpanded: false, customers: [{ id: 'c_' + Math.random().toString(36).substr(2, 9), customFields: {} }] });
+            DOM.filterDate.value = getToday(); DOM.filterTable.value = '';
+            triggerAutoSave(); renderTable();
+        }
+
+        window.addRow = function(e2eId) { const e2e = appData.records.find(r => r.id === e2eId); if(e2e) { e2e.customers.push({ id: 'c_' + Math.random().toString(36).substr(2, 9), customFields: {} }); triggerAutoSave(); renderTable(); } };
+        window.duplicateRow = function(e2eId, cid) { const e2e = appData.records.find(r => r.id === e2eId); if(e2e) { const idx = e2e.customers.findIndex(c => c.id === cid); const cloned = JSON.parse(JSON.stringify(e2e.customers[idx])); cloned.id = 'c_' + Math.random().toString(36).substr(2, 9); e2e.customers.splice(idx + 1, 0, cloned); triggerAutoSave(); renderTable(); } };
+        window.deleteRow = function(e2eId, cid) { const e2e = appData.records.find(r => r.id === e2eId); if(e2e) { e2e.customers = e2e.customers.filter(c => c.id !== cid); triggerAutoSave(); renderTable(); } };
+        window.deleteE2E = function(e2eId) { if(confirm("Delete this record?")) { appData.records = appData.records.filter(r => r.id !== e2eId); triggerAutoSave(); renderTable(); } };
+
+        function handleTableInputs(e) {
+            const target = e.target; const card = target.closest('.e2e-card'); if(!card) return;
+            const e2e = appData.records.find(r => r.id === card.dataset.id); if(!e2e) return;
+            
+            if (target.classList.contains('e2e-id-input')) e2e.e2eId = target.value;
+            else if (target.classList.contains('e2e-info-input')) e2e.info = target.value;
+            else if (target.classList.contains('e2e-date-input')) e2e.date = target.value;
+            else if (target.classList.contains('e2e-timespent-input')) {
+                const val = target.value;
+                if (val === '' || /^\d*\.?\d{0,2}$/.test(val)) {
+                    e2e.timeSpent = val;
+                } else {
+                    target.value = e2e.timeSpent || '';
+                }
+            }
+            else if (target.tagName === 'TEXTAREA' && target.closest('.e2e-extra-notes')) e2e.notes = target.value;
+            else if (target.tagName === 'INPUT' && target.closest('tr')) {
+                const cust = e2e.customers.find(c => c.id === target.closest('tr').dataset.cid);
+                if (cust) {
+                    const colId = target.dataset.col;
+                    const isCustom = target.dataset.custom === 'true';
+                    if (isCustom) { cust.customFields = cust.customFields || {}; cust.customFields[colId] = target.value; }
+                    else { cust[colId] = target.value; }
+                }
+            }
+            triggerAutoSave();
+        }
+
+        window.toggleExpandCard = function(e2eId) {
+            const e2e = appData.records.find(r => r.id === e2eId);
+            if (e2e) {
+                e2e.isExpanded = !(e2e.isExpanded === true);
+                triggerAutoSave();
+                renderTable();
+            }
+        };
+
+        window.toggleExpand = function(el, e2eId) {
+            if (window.event && (window.event.target.tagName === 'INPUT' || window.event.target.tagName === 'SELECT' || window.event.target.closest('button'))) return;
+            if (e2eId) {
+                window.toggleExpandCard(e2eId);
+            } else {
+                const body = el.nextElementSibling;
+                body.style.display = body.style.display === 'none' ? 'block' : 'none';
+            }
+        };
+        window.toggleNotes = function(id) { document.getElementById(`notes-${id}`).classList.toggle('open'); };
+
+        window.copyE2E = async function(e2eId) {
+            const e2e = appData.records.find(r => r.id === e2eId); if(!e2e) return;
+            const cols = appData.settings.columns.filter(c => c.copyable !== false);
+            let mdTable = `|${cols.map(c => `*${c.name}*`).join('|')}|\n`;
+
+            e2e.customers.forEach(c => {
+                const row = cols.map(col => {
+                    const val = col.isCustom ? ((c.customFields||{})[col.id] || ' ') : (c[col.id] || ' ');
+                    return val.toString().trim() || ' ';
+                });
+                mdTable += `|${row.join('|')}|\n`;
+            });
+
+            const extraNotesVal = e2e.notes || '';
+
+            let finalOutput = (appData.settings.copyTemplate || DEFAULT_TEMPLATE)
+                .replace(/{E2E_ID}/g, e2e.e2eId || '')
+                .replace(/{INFO}/g, e2e.info || '')
+                .replace(/{STATUS}/g, e2e.status || 'Open')
+                .replace(/{DATE}/g, formatDateToDDMMYYYY(e2e.date))
+                .replace(/{TABLE}/g, mdTable.trim())
+                .replace(/{NOTES}/g, extraNotesVal)
+                .replace(/{EXTRA_NOTES}/g, extraNotesVal)
+                .replace(/{EXTRA_INFO}/g, extraNotesVal);
+                
+            await copyText(finalOutput);
+        };
+
+        function formatDateToDDMMYYYY(d) { if(!d) return ''; const p = d.split('-'); return p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : d; }
+
+        async function copyText(text) {
+            try { await navigator.clipboard.writeText(text); showSnackbar("Copied", "success"); } 
+            catch (e) { showSnackbar("Copy failed", "error"); }
+        }
+
+        function clearDataOnly() { if(confirm("Clear records and Quick Notes?")) { appData.records = []; appData.settings.notes = []; appData.settings.globalNotes = ""; triggerAutoSave(); updateUI(); DOM.settingsOverlay.classList.remove('active'); } }
+        async function fullReset() { if(confirm("Reset all settings and data?")) { appData = JSON.parse(JSON.stringify(defaultData)); fileHandle = null; await idb.set('config', 'fileHandle', null); await idb.set('cache', 'appData', appData); updateUI(); showSnackbar("Full reset complete", "success"); DOM.settingsOverlay.classList.remove('active'); } }
+
+        async function loadPersistedHandle() {
+            try {
+                const handle = await idb.get('config', 'fileHandle');
+                if (handle) {
+                    fileHandle = handle;
+                    DOM.storagePathInfo.innerText = `Synced to: ${fileHandle.name}`;
+                    const perm = await handle.queryPermission({ mode: 'readwrite' });
+                    if (perm === 'granted') {
+                        await readFromFileHandle();
+                        updateStatusIndicator(true, `Synced (${fileHandle.name})`);
+                    } else {
+                        updateStatusIndicator(false, `Click to connect ${fileHandle.name}`);
+                    }
+                }
+            } catch(e) {}
+        }
+
+        async function connectOrRequestFilePermission() {
+            if (fileHandle) {
+                try {
+                    if (typeof fileHandle.requestPermission === 'function') {
+                        const perm = await fileHandle.requestPermission({ mode: 'readwrite' });
+                        if (perm === 'granted') {
+                            await readFromFileHandle();
+                            updateStatusIndicator(true, `Synced (${fileHandle.name})`);
+                            showSnackbar(`Connected & synced to ${fileHandle.name}`, "success");
+                            return;
+                        }
+                    }
+                } catch(e) {}
+            }
+            openExistingStorageFile();
+        }
+
+        async function createNewStorageFile() {
+            try {
+                fileHandle = await window.showSaveFilePicker({ suggestedName: 'E2E_Data.json', types: [{ description: 'JSON', accept: {'application/json': ['.json']} }] });
+                await idb.set('config', 'fileHandle', fileHandle); await saveToFileHandle();
+                DOM.storagePathInfo.innerText = `Synced to: ${fileHandle.name}`; updateStatusIndicator(true, `Synced (${fileHandle.name})`); showSnackbar("File linked", "success");
+            } catch(e) {}
+        }
+
+        async function openExistingStorageFile() {
+            try {
+                const [handle] = await window.showOpenFilePicker({ types: [{ description: 'JSON', accept: {'application/json': ['.json']} }] });
+                fileHandle = handle; await idb.set('config', 'fileHandle', fileHandle); await readFromFileHandle();
+                DOM.storagePathInfo.innerText = `Synced to: ${fileHandle.name}`; updateStatusIndicator(true, `Synced (${fileHandle.name})`); updateUI(); showSnackbar("Data loaded", "success");
+            } catch(e) {}
+        }
+
+        async function readFromFileHandle() {
+            if (!fileHandle) return;
+            try {
+                const file = await fileHandle.getFile(); const text = await file.text();
+                if (text) { const p = JSON.parse(text); if(p.settings) { appData = p; idb.set('cache', 'appData', appData); } }
+            } catch(e) {}
+        }
+
+        async function saveToFileHandle() {
+            if (!fileHandle) return; updateStatusIndicator(false, "Syncing...");
+            try { const w = await fileHandle.createWritable(); await w.write(JSON.stringify(appData, null, 2)); await w.close(); updateStatusIndicator(true, `Synced (${fileHandle.name})`); } 
+            catch (e) { updateStatusIndicator(false, "Save Failed", true); }
+        }
+
+        function triggerAutoSave() {
+            idb.set('cache', 'appData', appData);
+            if (!fileHandle) { updateStatusIndicator(false, "Saved locally"); return; }
+            clearTimeout(saveTimeout); saveTimeout = setTimeout(saveToFileHandle, 1000);
+        }
+
+        function updateStatusIndicator(isSuccess, text, isError = false) {
+            DOM.saveStatus.className = `status-indicator ${isSuccess ? 'success' : isError ? '' : 'warning'}`;
+            DOM.saveStatus.innerHTML = `<i class="ti ${isSuccess ? 'ti-cloud-check' : isError ? 'ti-alert-circle' : 'ti-cloud-upload'}" style="font-size: 14px;"></i> ${text}`;
+        }
+
+        function exportJSON(isBackup) {
+            const dataStr = JSON.stringify(appData, null, 2);
+            const blob = new Blob([dataStr], { type: "application/json" });
+            const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url;
+            const now = new Date(); const ts = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+            a.download = isBackup ? `TestData_Backup_${ts}.json` : "TestData.json"; a.click(); URL.revokeObjectURL(url);
+        }
+
+        function escapeHTML(s) { return typeof s === 'string' ? s.replace(/[&<>'"]/g, t => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[t]||t)) : ''; }
+        function showSnackbar(m, type="info") {
+            const sb = document.getElementById('snackbar'); document.getElementById('snackbarText').innerText = m;
+            const icon = document.getElementById('snackbarIcon');
+            icon.className = `ti ${type === 'success' ? 'ti-circle-check' : type === 'error' ? 'ti-alert-circle' : 'ti-info-circle'}`;
+            icon.style.color = type === 'success' ? 'var(--success)' : type === 'error' ? 'var(--danger)' : '#fff';
+            sb.classList.add('show'); setTimeout(() => sb.classList.remove('show'), 2000);
+        }
+
+        /* --- Reports Generator Logic --- */
+        let currentReportType = 'daily';
+        let activeReportData = null;
+
+        function openReportsModal() {
+            const today = getToday();
+            document.getElementById('reportDailyDate').value = today;
+            document.getElementById('reportWeeklyDate').value = today;
+            document.getElementById('reportStartDate').value = today;
+            document.getElementById('reportEndDate').value = today;
+            setHtmlReportType('daily');
+            document.getElementById('reportResultArea').style.display = 'none';
+            document.getElementById('reportsOverlay').classList.add('active');
+        }
+
+        function closeReportsModal() {
+            document.getElementById('reportsOverlay').classList.remove('active');
+        }
+
+        function getWeekRangeSundayToSaturday(dateStr) {
+            if (!dateStr) return { start: '', end: '' };
+            const parts = dateStr.split('-').map(Number);
+            const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+            const day = dt.getDay(); // 0 is Sun, 6 is Sat
+            const sun = new Date(dt);
+            sun.setDate(dt.getDate() - day);
+            const sat = new Date(sun);
+            sat.setDate(sun.getDate() + 6);
+
+            const pad = (n) => String(n).padStart(2, '0');
+            const startStr = `${sun.getFullYear()}-${pad(sun.getMonth() + 1)}-${pad(sun.getDate())}`;
+            const endStr = `${sat.getFullYear()}-${pad(sat.getMonth() + 1)}-${pad(sat.getDate())}`;
+            return { start: startStr, end: endStr };
+        }
+
+        function setHtmlReportType(type) {
+            currentReportType = type;
+            const btnDaily = document.getElementById('btnReportTypeDaily');
+            const btnWeekly = document.getElementById('btnReportTypeWeekly');
+            const btnCustom = document.getElementById('btnReportTypeCustom');
+
+            if (btnDaily) btnDaily.className = type === 'daily' ? 'btn primary' : 'btn';
+            if (btnWeekly) btnWeekly.className = type === 'weekly' ? 'btn primary' : 'btn';
+            if (btnCustom) btnCustom.className = type === 'custom' ? 'btn primary' : 'btn';
+
+            document.getElementById('reportDailyPickerGroup').style.display = type === 'daily' ? 'flex' : 'none';
+            document.getElementById('reportWeeklyPickerGroup').style.display = type === 'weekly' ? 'flex' : 'none';
+            document.getElementById('reportCustomPickerGroup').style.display = type === 'custom' ? 'grid' : 'none';
+
+            validateHtmlReportInputs();
+        }
+
+        function validateHtmlReportInputs() {
+            const btnGen = document.getElementById('btnGenerateReport');
+            if (!btnGen) return;
+            let valid = false;
+
+            if (currentReportType === 'daily') {
+                valid = Boolean(document.getElementById('reportDailyDate').value);
+            } else if (currentReportType === 'weekly') {
+                const wDate = document.getElementById('reportWeeklyDate').value;
+                valid = Boolean(wDate);
+                if (valid) {
+                    const range = getWeekRangeSundayToSaturday(wDate);
+                    document.getElementById('reportWeekRangeText').innerText = `Week Range (Sunday - Saturday): ${range.start} to ${range.end}`;
+                }
+            } else if (currentReportType === 'custom') {
+                const s = document.getElementById('reportStartDate').value;
+                const e = document.getElementById('reportEndDate').value;
+                valid = Boolean(s && e && s <= e);
+            }
+
+            btnGen.disabled = !valid;
+            btnGen.style.opacity = valid ? '1' : '0.5';
+            btnGen.style.cursor = valid ? 'pointer' : 'not-allowed';
+        }
+
+        function generateHtmlReport() {
+            let records = appData.records || [];
+            let title = '';
+            let periodLabel = '';
+            let filtered = [];
+
+            if (currentReportType === 'daily') {
+                const dVal = document.getElementById('reportDailyDate').value;
+                filtered = records.filter(r => r.date === dVal);
+                title = 'Daily Report';
+                periodLabel = `For ${dVal}`;
+            } else if (currentReportType === 'weekly') {
+                const wVal = document.getElementById('reportWeeklyDate').value;
+                const range = getWeekRangeSundayToSaturday(wVal);
+                filtered = records.filter(r => r.date >= range.start && r.date <= range.end);
+                title = 'Weekly Report';
+                periodLabel = `For Week ${range.start} to ${range.end} (Sun - Sat)`;
+            } else if (currentReportType === 'custom') {
+                const sVal = document.getElementById('reportStartDate').value;
+                const eVal = document.getElementById('reportEndDate').value;
+                filtered = records.filter(r => r.date >= sVal && r.date <= eVal);
+                title = 'Custom Period Report';
+                periodLabel = `For ${sVal} to ${eVal}`;
+            }
+
+            filtered.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+            let totalHours = 0;
+            filtered.forEach(r => {
+                const num = parseFloat(r.timeSpent ? String(r.timeSpent) : '0');
+                if (!isNaN(num)) totalHours += num;
+            });
+
+            activeReportData = {
+                title,
+                periodLabel,
+                records: filtered,
+                totalHours
+            };
+
+            document.getElementById('reportResultTitle').innerText = `${title} ${periodLabel}`;
+            document.getElementById('reportRecordCount').innerText = `Total E2E Records Found: ${filtered.length}`;
+            document.getElementById('reportHoursSummary').innerText = `Hours Summary: ${totalHours.toFixed(2)} Hours`;
+
+            const tbody = document.getElementById('reportTableBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="padding: 20px; text-align: center; color: var(--on-surface-variant); font-style: italic;">No records found for the selected period.</td></tr>`;
+            } else {
+                tbody.innerHTML = filtered.map(r => {
+                    const num = parseFloat(r.timeSpent ? String(r.timeSpent) : '0');
+                    const spentStr = isNaN(num) ? '0.00' : num.toFixed(2);
+                    return `<tr style="border-bottom: 1px solid var(--border);">
+                        <td style="padding: 8px 12px; font-weight: 600;">${escapeHTML(r.e2eId || '-')}</td>
+                        <td style="padding: 8px 12px; color: var(--on-surface-variant);">${escapeHTML(r.date || '-')}</td>
+                        <td style="padding: 8px 12px;"><span style="padding: 2px 8px; border-radius: 9999px; background: var(--surface-secondary); font-weight: 600; font-size: 11px;">${escapeHTML(r.status || 'Open')}</span></td>
+                        <td style="padding: 8px 12px; text-align: right; font-weight: 600;">${spentStr}</td>
+                        <td style="padding: 8px 12px; color: var(--on-surface-variant); max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHTML(r.info || '-')}</td>
+                    </tr>`;
+                }).join('');
+            }
+
+            document.getElementById('reportResultArea').style.display = 'flex';
+        }
+
+        function copyHtmlReportAll() {
+            if (!activeReportData) return;
+            let text = `${activeReportData.title} - ${activeReportData.periodLabel}\n`;
+            text += `Hours Summary: ${activeReportData.totalHours.toFixed(2)} Hours\n\n`;
+            text += `E2E ID\tDate\tStatus\tTime Spent (in Hrs)\tInfo\n`;
+
+            activeReportData.records.forEach(r => {
+                const e2eId = r.e2eId || '-';
+                const date = r.date || '-';
+                const status = r.status || 'Open';
+                const spent = r.timeSpent !== undefined && r.timeSpent !== '' ? r.timeSpent : '0';
+                const info = (r.info || '-').replace(/[\r\n\t]/g, ' ');
+                text += `${e2eId}\t${date}\t${status}\t${spent}\t${info}\n`;
+            });
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text);
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+            }
+            showSnackbar("Report content copied to clipboard!", "success");
+        }
+
+        function exportHtmlReportExcel() {
+            if (!activeReportData) return;
+            let csv = `"${activeReportData.title} - ${activeReportData.periodLabel}"\n`;
+            csv += `"Hours Summary: ${activeReportData.totalHours.toFixed(2)} Hours"\n\n`;
+            csv += `"E2E ID","Date","Status","Time Spent (in Hrs)","Info"\n`;
+
+            activeReportData.records.forEach(r => {
+                const e2eId = (r.e2eId || '-').replace(/"/g, '""');
+                const date = (r.date || '-').replace(/"/g, '""');
+                const status = (r.status || 'Open').replace(/"/g, '""');
+                const spent = r.timeSpent !== undefined && r.timeSpent !== '' ? r.timeSpent : '0';
+                const info = (r.info || '-').replace(/"/g, '""').replace(/[\r\n]/g, ' ');
+                csv += `"${e2eId}","${date}","${status}","${spent}","${info}"\n`;
+            });
+
+            const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            const filenameSafe = activeReportData.periodLabel.replace(/[^a-zA-Z0-9_-]/g, '_').replace(/_+/g, '_');
+            a.download = `Report_${filenameSafe}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showSnackbar("Excel/CSV Report saved to downloads!", "success");
+        }
+
+        init();
+    </script>
+</body>
+</html>

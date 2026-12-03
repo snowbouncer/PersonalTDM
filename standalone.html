@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E2E Test Data Manager</title>
+    <!-- Favicon: Open Book SVG -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231a73e8'><path d='M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.1C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.1.25.1.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zM21 18.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z'/></svg>">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a73e8; --primary-hover: #1557b0;
+            --background: #f8f9fa; --surface: #ffffff;
+            --on-surface: #202124; --on-surface-variant: #5f6368;
+            --border: #dadce0;
+            --shadow-1: 0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15);
+            --shadow-2: 0 1px 2px 0 rgba(60,64,67,0.3), 0 2px 6px 2px rgba(60,64,67,0.15);
+            --radius: 8px; --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --danger: #d93025; --success: #1e8e3e; --warning: #f29900;
+            
+            /* Dynamic Font Sizes */
+            --fs-header: 16px;
+            --fs-quick-copy: 11px;
+            --fs-table-header: 11px;
+            --fs-table-fields: 11px;
+            --fs-general: 12px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Roboto', sans-serif; background-color: var(--background); color: var(--on-surface); line-height: 1.5; display: flex; flex-direction: column; height: 100vh; overflow: hidden; font-size: var(--fs-general); }
+
+        /* Google Color Accent Bar */
+        .google-bar { height: 4px; width: 100%; display: flex; flex-shrink: 0; }
+        .google-bar div { height: 100%; flex: 1; }
+        .gb-blue { background: #4285F4; } .gb-red { background: #EA4335; } .gb-yellow { background: #FBBC05; } .gb-green { background: #34A853; }
+
+        /* Header */
+        header { background-color: var(--surface); padding: 0 16px; height: 50px; display: flex; align-items: center; justify-content: space-between; box-shadow: var(--shadow-1); z-index: 10; flex-shrink: 0; }
+        .header-title { font-size: var(--fs-header); font-weight: 500; display: flex; align-items: center; gap: 8px; }
+        .header-actions { display: flex; align-items: center; gap: 12px; }
+
+        .icon-btn { background: transparent; border: none; color: var(--on-surface-variant); cursor: pointer; padding: 4px; border-radius: 50%; transition: var(--transition); display: flex; align-items: center; justify-content: center; }
+        .icon-btn:hover { background-color: rgba(95,99,104,0.1); color: var(--on-surface); }
+        
+        .btn { background-color: var(--surface); border: 1px solid var(--border); color: var(--primary); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 500; font-size: var(--fs-general); display: inline-flex; align-items: center; gap: 4px; }
+        .btn:hover { background-color: rgba(26,115,232,0.04); }
+        .btn.primary { background-color: var(--primary); color: white; border: none; }
+        .btn.primary:hover { background-color: var(--primary-hover); box-shadow: var(--shadow-1); }
+        .btn.danger { color: var(--danger); border-color: var(--danger); background-color: transparent; }
+        .btn.danger:hover { background-color: rgba(217,48,37,0.08); }
+        .btn.danger-solid { background-color: var(--danger); color: white; border: none; }
+        .btn.danger-solid:hover { background-color: #b32a20; box-shadow: var(--shadow-1); }
+
+        /* Main Workspace */
+        .main-content { display: flex; flex-direction: column; flex: 1 1 auto; height: 0; }
+
+        /* Notes & Info Half-Page Split Layout */
+        .notes-section { background: var(--surface); padding: 8px 16px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+        .notes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        @media (max-width: 768px) { .notes-grid { grid-template-columns: 1fr; } }
+
+        .notes-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+        .notes-title { font-size: calc(var(--fs-general) + 1px); font-weight: 600; color: var(--on-surface); display: flex; align-items: center; gap: 6px; }
+        
+        .notes-container { 
+            border: 1px solid var(--border); 
+            border-radius: 6px; 
+            padding: 6px; 
+            background: #f8f9fa;
+            resize: vertical; 
+            overflow-y: auto; 
+            min-height: 45px;
+            max-height: 40vh;
+        }
+        
+        .note-line { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; border-radius: 4px; font-size: var(--fs-quick-copy); background: #ffffff; border: 1px solid #e8eaed; margin-bottom: 4px; }
+        .note-line:hover { background-color: #e8f0fe; border-color: #aecbfa; }
+        .note-line-content { display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+        .note-actions { display: flex; align-items: center; gap: 6px; shrink: 0; }
+        .note-btn { background: #e8f0fe; color: var(--primary); border: 1px solid #aecbfa; padding: 2px 6px; border-radius: 4px; font-size: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; font-weight: 500; }
+        .note-btn:hover { background: #d2e3fc; }
+
+        #notesEditArea { width: 100%; height: 100%; min-height: 50px; border: none; outline: none; resize: none; font-family: monospace; font-size: var(--fs-quick-copy); display: none; background: #fff; padding: 6px; }
+
+        /* Toolbar */
+        .toolbar { padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; background: var(--background); flex-shrink: 0; gap: 12px; flex-wrap: wrap; }
+        .filter-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .form-control { padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: var(--fs-general); outline: none; background: #fff; }
+        .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(26,115,232,0.2); }
+        #filterTable { width: 340px; }
+
+        /* E2E Cards */
+        .e2e-container { flex: 1 1 auto; overflow-y: auto; padding: 0 16px 16px 16px; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+        .e2e-card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow-1); border: 1px solid var(--border); }
+        
+        .e2e-header { padding: 8px 12px; background: #f1f3f4; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; cursor: pointer; border-radius: var(--radius) var(--radius) 0 0; gap: 12px; flex-wrap: wrap; }
+        .e2e-title { font-weight: 500; font-size: calc(var(--fs-general) + 2px); display: flex; align-items: center; gap: 8px; flex: 1; flex-wrap: wrap; }
+        
+        .drag-handle { cursor: grab; color: #9aa0a6; padding: 2px; display: flex; align-items: center; }
+        
+        /* E2E ID input 1.5x width */
+        .e2e-id-input { width: 180px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 4px; font-weight: 600; color: var(--primary); font-size: var(--fs-general); outline: none; }
+        .e2e-info-input { width: 180px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 4px; font-size: var(--fs-general); outline: none; }
+        .e2e-date-input { padding: 4px 8px; border: 1px solid var(--border); border-radius: 16px; background: #e8f0fe; color: var(--primary); font-weight: 500; font-size: var(--fs-general); outline: none; cursor: pointer; }
+        .e2e-status-select { padding: 4px 10px; border: 1px solid var(--border); border-radius: 16px; font-weight: 600; font-size: 11px; outline: none; cursor: pointer; transition: var(--transition); }
+
+        /* Tables & Grid Lines */
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: var(--fs-table-fields); border-spacing: 0; }
+        th { background-color: #f8f9fa; color: var(--on-surface-variant); font-weight: 500; text-align: left; padding: 8px 10px; border-bottom: 2px solid var(--border); border-right: 1px solid #e8eaed; position: relative; user-select: none; font-size: var(--fs-table-header); }
+        th:last-child { border-right: none; }
+        
+        td { padding: 4px 8px; border-bottom: 1px solid #e8eaed; border-right: 1px solid #e8eaed; }
+        td:last-child { border-right: none; }
+        tr:hover td { background-color: #f8f9fa; }
+        
+        /* Cell Input and Alignments */
+        .cell-wrapper { display: flex; align-items: center; gap: 4px; width: 100%; }
+        .cell-wrapper input { border: 1px solid transparent; padding: 4px 6px; border-radius: 4px; width: 100%; outline: none; font-size: var(--fs-table-fields); background: transparent; }
+        .cell-wrapper input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 1px var(--primary); }
+        .cell-copy { font-size: 14px; color: #9aa0a6; cursor: pointer; opacity: 0; transition: var(--transition); }
+        .cell-wrapper:hover .cell-copy { opacity: 1; }
+        .cell-copy:hover { color: var(--primary); }
+
+        .align-left { text-align: left !important; }
+        .align-center { text-align: center !important; }
+        .align-right { text-align: right !important; }
+
+        .resizer { position: absolute; right: 0; top: 0; height: 100%; width: 5px; background: transparent; cursor: col-resize; user-select: none; }
+        .resizer:hover, .resizing { background: var(--primary); }
+
+        .row-actions { display: flex; gap: 4px; justify-content: center; }
+
+        /* Extra Notes on E2E Card */
+        .e2e-extra-notes { padding: 10px 14px; background: #f8f9fa; border-top: 1px solid var(--border); display: none; }
+        .e2e-extra-notes.open { display: block; }
+        .e2e-extra-notes textarea { width: 100%; height: 60px; padding: 6px; border: 1px solid var(--border); border-radius: 4px; font-size: var(--fs-general); outline: none; resize: vertical; }
+
+        /* Modal Dialog & Beautified Width */
+        .overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.4); z-index: 100; display: none; align-items: center; justify-content: center; }
+        .overlay.active { display: flex; }
+        .dialog { background: var(--surface); border-radius: var(--radius); max-width: 850px; width: 92%; max-height: 90vh; display: flex; flex-direction: column; box-shadow: var(--shadow-2); }
+        .dialog-header { padding: 14px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .dialog-title { font-weight: 500; font-size: 16px; color: var(--on-surface); }
+        .dialog-content { padding: 20px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 18px; }
+        .dialog-actions { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; background: #f8f9fa; }
+
+        .settings-section { border: 1px solid var(--border); border-radius: 8px; padding: 14px; background: #fff; }
+        .settings-section h4 { font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--primary); display: flex; align-items: center; gap: 6px; }
+        .settings-section p { font-size: 11px; color: var(--on-surface-variant); margin-bottom: 10px; }
+
+        /* Column Manager List */
+        .col-manager-item { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid #e8eaed; border-radius: 6px; margin-bottom: 6px; background: #f8f9fa; }
+        .col-manager-item .form-control { flex: 1; }
+        .align-selector { display: flex; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+        .align-btn { border: none; background: #fff; padding: 4px 8px; font-size: 10px; cursor: pointer; color: var(--on-surface-variant); }
+        .align-btn.active { background: var(--primary); color: #fff; }
+
+        /* Status Config List */
+        .status-config-item { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 6px; background: #fff; flex-wrap: wrap; }
+        .status-pill-preview { padding: 3px 10px; border-radius: 12px; font-weight: 600; font-size: 11px; border: 1px solid transparent; min-width: 90px; text-align: center; }
+
+        .font-settings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 8px; }
+        .font-settings-grid label { font-size: 11px; color: var(--on-surface-variant); display: flex; flex-direction: column; gap: 4px; }
+
+        .status-indicator { font-size: 11px; padding: 2px 8px; border-radius: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+        .status-indicator.success { background-color: #e6f4ea; color: #137333; }
+        .status-indicator.warning { background-color: #fef7e0; color: #b06000; }
+
+        .snackbar { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #323232; color: #fff; padding: 8px 16px; border-radius: 20px; font-size: 12px; display: flex; align-items: center; gap: 8px; box-shadow: var(--shadow-2); opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 200; }
+        .snackbar.show { opacity: 1; }
+        .tag-pill { background: #e8f0fe; color: var(--primary); border: 1px solid #aecbfa; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 500; cursor: pointer; user-select: none; }
+        .tag-pill:hover { background: #d2e3fc; }
+    </style>
+</head>
+<body>
+    <div class="google-bar">
+        <div class="gb-blue"></div>
+        <div class="gb-red"></div>
+        <div class="gb-yellow"></div>
+        <div class="gb-green"></div>
+    </div>
+
+    <header>
+        <div class="header-title">
+            <span class="material-icons" style="color: var(--primary); font-size: 20px;">bookmark</span>
+            <span id="headerAppName">E2E Data Manager</span>
+            <div id="saveStatus" class="status-indicator warning"><span class="material-icons" style="font-size: 14px;">cloud_off</span> Local Only</div>
+        </div>
+        <div class="header-actions">
+            <a href="./E2E_Test_Data_Manager_Guide.html" target="_blank" class="btn" style="display: inline-flex; align-items: center; gap: 4px; font-weight: 600; text-decoration: none;" title="Open User Guide & Documentation"><span class="material-icons" style="font-size: 16px; color: var(--primary);">menu_book</span> User Guide</a>
+            <button class="icon-btn" id="btnSettings" title="Settings"><span class="material-icons">settings</span></button>
+        </div>
+    </header>
+
+    <div class="main-content">
+        <!-- Half-and-Half Layout: Left Info (50%), Right Notes (50%) -->
+        <div class="notes-section">
+            <div class="notes-grid">
+                <!-- Left 50%: Info -->
+                <div>
+                    <div class="notes-header">
+                        <div class="notes-title">
+                            <span class="material-icons" style="font-size: 16px; color: var(--primary);">info</span>
+                            <span>Info</span>
+                        </div>
+                        <button class="btn" id="btnToggleNotesEdit"><span class="material-icons">edit</span> Edit Info</button>
+                    </div>
+                    <div class="notes-container" id="notesContainerWrapper">
+                        <div id="notesRenderedView"></div>
+                        <textarea id="notesEditArea" placeholder="Type quick info snippets or paste URLs..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Right 50%: Notes -->
+                <div>
+                    <div class="notes-header">
+                        <div class="notes-title">
+                            <span class="material-icons" style="font-size: 16px; color: var(--primary);">description</span>
+                            <span>Notes</span>
+                        </div>
+                        <span style="font-size:11px; color:var(--on-surface-variant);">Auto-saved workspace notes</span>
+                    </div>
+                    <div class="notes-container" style="background: #fff; padding: 2px;">
+                        <textarea id="globalNotesArea" style="width:100%; height:100%; border:none; outline:none; font-family:sans-serif; font-size:var(--fs-general); resize:none; padding:6px;" placeholder="Type general notes here..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="toolbar">
+            <div class="filter-group">
+                <button class="btn primary" id="btnAddE2E" title="Add E2E Record (Ctrl+N)">
+                    <span class="material-icons">add</span> Add E2E Record
+                </button>
+            </div>
+            <div class="filter-group">
+                <input type="text" id="filterTable" class="form-control" placeholder="Search E2E ID, Info, Address, Cust Num...">
+                <input type="date" id="filterDate" class="form-control" title="Filter by Creation Date">
+                <button class="btn" id="btnClearFilter" title="Clear Filters"><span class="material-icons">filter_alt_off</span></button>
+            </div>
+        </div>
+
+        <div class="e2e-container" id="e2eContainer"></div>
+    </div>
+
+    <!-- Beautified Settings Dialog -->
+    <div class="overlay" id="settingsOverlay">
+        <div class="dialog">
+            <div class="dialog-header">
+                <div class="dialog-title">Settings & Column Configurations</div>
+                <button class="icon-btn" onclick="cancelSettings()" title="Close"><span class="material-icons">close</span></button>
+            </div>
+            
+            <div class="dialog-content">
+                <!-- 1. Table Columns -->
+                <div class="settings-section">
+                    <h4><span class="material-icons">view_column</span> 1. Table Columns Order & Formatting</h4>
+                    <p>Re-order columns, edit display names, toggle visibility, or select cell text alignment without impacting JSON data storage.</p>
+                    <div id="columnManagerContainer"></div>
+                    <button class="btn" id="btnAddColumn"><span class="material-icons">add</span> Add Custom Field</button>
+                </div>
+
+                <!-- 2. Status Configuration -->
+                <div class="settings-section">
+                    <h4><span class="material-icons">label</span> 2. Configure E2E Record Statuses</h4>
+                    <p>Customize status names, text colors, and background colors. Populate the Status dropdown on every card.</p>
+                    <div id="statusManagerContainer"></div>
+                    <button class="btn" id="btnAddStatusOption" onclick="addNewStatusOption()"><span class="material-icons">add</span> Add Status Option</button>
+                </div>
+
+                <!-- 3. Personalization -->
+                <div class="settings-section">
+                    <h4><span class="material-icons">person</span> 3. Personalization & Font Sizes</h4>
+                    <div style="margin-bottom: 12px;">
+                        <label style="font-size: 11px; font-weight: 500;">Profile Name:</label>
+                        <input type="text" id="inputProfileName" class="form-control" style="width: 100%; margin-top: 4px;" placeholder="e.g., Eswar Kumar">
+                    </div>
+                    <p>Adjust UI Typography Sizes (px):</p>
+                    <div class="font-settings-grid">
+                        <label>Header: <input type="number" id="fsHeader" class="form-control" min="10" max="32"></label>
+                        <label>Quick Notes: <input type="number" id="fsQuick" class="form-control" min="8" max="24"></label>
+                        <label>Table Headers: <input type="number" id="fsTh" class="form-control" min="8" max="24"></label>
+                        <label>Table Fields: <input type="number" id="fsTd" class="form-control" min="8" max="24"></label>
+                        <label>General/Buttons: <input type="number" id="fsGen" class="form-control" min="8" max="24"></label>
+                    </div>
+                </div>
+
+                <!-- 4. Copy Template -->
+                <div class="settings-section">
+                    <h4><span class="material-icons">content_copy</span> 4. Copy Template Configuration</h4>
+                    <p>Customize Markdown template. Click tags to insert:</p>
+                    <div style="display: flex; gap: 6px; margin-bottom: 8px; align-items: center; flex-wrap: wrap;">
+                        <span class="tag-pill" onclick="insertTag('{E2E_ID}')">+ {E2E_ID}</span>
+                        <span class="tag-pill" onclick="insertTag('{INFO}')">+ {INFO}</span>
+                        <span class="tag-pill" onclick="insertTag('{STATUS}')">+ {STATUS}</span>
+                        <span class="tag-pill" onclick="insertTag('{DATE}')">+ {DATE}</span>
+                        <span class="tag-pill" onclick="insertTag('{TABLE}')">+ {TABLE}</span>
+                    </div>
+                    <textarea id="inputCopyTemplate" class="form-control" style="width: 100%; height: 110px; font-family: monospace; font-size: 12px; background: #ffffff; color: #202124;"></textarea>
+                    <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center;">
+                        <select id="templateHistorySelect" class="form-control" style="max-width: 300px;">
+                            <option value="">-- Load a saved template --</option>
+                        </select>
+                        <button class="btn" id="btnSaveTemplate">Save to History</button>
+                    </div>
+                </div>
+
+                <!-- 5. Storage -->
+                <div class="settings-section">
+                    <h4><span class="material-icons">sd_storage</span> 5. File Sync & Backup</h4>
+                    <p id="storagePathInfo">Current Status: Saved locally in browser IndexedDB cache.</p>
+                    <div style="display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap;">
+                        <button class="btn primary" id="btnCreateFile">Create Sync File</button>
+                        <button class="btn" id="btnOpenFile">Open Existing File</button>
+                        <button class="btn" id="btnExportJson">Export View</button>
+                        <button class="btn" id="btnBackup">Create Timestamp Backup</button>
+                    </div>
+                </div>
+                
+                <!-- Danger Zone -->
+                <div class="settings-section" style="border-color: #fad2cf; background: #fff8f7;">
+                    <h4 style="color: var(--danger);"><span class="material-icons">warning</span> 6. Danger Zone</h4>
+                    <p><b>Clear Data Only:</b> Wipes all records and Quick Notes. Keeps settings.<br>
+                    <b>Full Reset:</b> Erases everything and restores factory defaults.</p>
+                    <div style="display: flex; gap: 12px; margin-top: 8px;">
+                        <button class="btn danger" id="btnClearData">Clear Data Only</button>
+                        <button class="btn danger-solid" id="btnFullReset">Full Reset</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dialog-actions">
+                <button class="btn" onclick="cancelSettings()">Cancel</button>
+                <button class="btn primary" id="btnCloseSettings">Save & Apply</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="snackbar" id="snackbar">
+        <span class="material-icons" id="snackbarIcon">info</span>
+        <span id="snackbarText">Message</span>
+    </div>
+
+    <script>
+        const DEFAULT_TEMPLATE = `E2E ID : {E2E_ID}\nInfo   : {INFO}\nStatus : {STATUS}\nDate   : {DATE}\n\n{TABLE}`;
+        
+        const DEFAULT_STATUSES = [
+            { id: 'status_open', name: 'Open', color: '#5f6368', bgColor: '#f1f3f4' },
+            { id: 'status_in_progress', name: 'In Progress', color: '#b06000', bgColor: '#fef7e0' },
+            { id: 'status_failed', name: 'Failed', color: '#c5221f', bgColor: '#fce8e6' },
+            { id: 'status_passed', name: 'Passed', color: '#137333', bgColor: '#e6f4ea' }
+        ];
+
+        const BASE_COLUMNS = [
+            { id: "customerType", name: "Cust type", visible: true, isCustom: false, width: 110, align: 'left' },
+            { id: "customerNumber", name: "Cust Num", visible: true, isCustom: false, width: 120, align: 'left' },
+            { id: "cvr", name: "CVR / CPR", visible: true, isCustom: false, width: 110, align: 'left' },
+            { id: "address", name: "Address", visible: true, isCustom: false, width: 220, align: 'left' },
+            { id: "quote", name: "Quote", visible: true, isCustom: false, width: 90, align: 'left' },
+            { id: "lid", name: "LID/Phone No", visible: true, isCustom: false, width: 130, align: 'left' },
+            { id: "order", name: "Order No", visible: true, isCustom: false, width: 110, align: 'left' },
+            { id: "tlo", name: "TLO", visible: true, isCustom: false, width: 120, align: 'left' }
+        ];
+
+        const defaultData = {
+            settings: {
+                profileName: "",
+                fontSizes: { header: 16, quickCopy: 11, tableHeader: 11, tableFields: 11, general: 12 },
+                notes: ["Customer Created", "Invoice Generated", "Check portal: https://google.com"],
+                globalNotes: "",
+                notesHeight: "90px", 
+                statuses: DEFAULT_STATUSES,
+                columns: [...BASE_COLUMNS],
+                copyTemplate: DEFAULT_TEMPLATE,
+                templateHistory: [DEFAULT_TEMPLATE],
+                colWidths: {}
+            },
+            records: []
+        };
+
+        let appData = JSON.parse(JSON.stringify(defaultData));
+        let fileHandle = null;
+        let saveTimeout = null;
+
+        function getToday() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+
+        const DOM = {
+            notesContainerWrapper: document.getElementById('notesContainerWrapper'),
+            notesRendered: document.getElementById('notesRenderedView'),
+            notesEditArea: document.getElementById('notesEditArea'),
+            globalNotesArea: document.getElementById('globalNotesArea'),
+            btnToggleNotesEdit: document.getElementById('btnToggleNotesEdit'),
+            e2eContainer: document.getElementById('e2eContainer'),
+            btnSettings: document.getElementById('btnSettings'),
+            settingsOverlay: document.getElementById('settingsOverlay'),
+            btnCloseSettings: document.getElementById('btnCloseSettings'),
+            btnCreateFile: document.getElementById('btnCreateFile'),
+            btnOpenFile: document.getElementById('btnOpenFile'),
+            storagePathInfo: document.getElementById('storagePathInfo'),
+            columnManagerContainer: document.getElementById('columnManagerContainer'),
+            statusManagerContainer: document.getElementById('statusManagerContainer'),
+            btnAddColumn: document.getElementById('btnAddColumn'),
+            inputCopyTemplate: document.getElementById('inputCopyTemplate'),
+            templateHistorySelect: document.getElementById('templateHistorySelect'),
+            btnSaveTemplate: document.getElementById('btnSaveTemplate'),
+            filterDate: document.getElementById('filterDate'),
+            filterTable: document.getElementById('filterTable'),
+            saveStatus: document.getElementById('saveStatus'),
+            inputProfileName: document.getElementById('inputProfileName'),
+            fsHeader: document.getElementById('fsHeader'),
+            fsQuick: document.getElementById('fsQuick'),
+            fsTh: document.getElementById('fsTh'),
+            fsTd: document.getElementById('fsTd'),
+            fsGen: document.getElementById('fsGen'),
+            headerAppName: document.getElementById('headerAppName'),
+            btnClearData: document.getElementById('btnClearData'),
+            btnFullReset: document.getElementById('btnFullReset')
+        };
+
+        // IndexedDB Simple Key-Value Helper
+        const idb = {
+            async getDB() {
+                return new Promise((res, rej) => {
+                    const req = indexedDB.open('E2EManagerDB', 2);
+                    req.onupgradeneeded = e => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains('cache')) db.createObjectStore('cache');
+                        if (!db.objectStoreNames.contains('config')) db.createObjectStore('config');
+                    };
+                    req.onsuccess = e => res(e.target.result);
+                    req.onerror = e => rej(e);
+                });
+            },
+            async get(store, key) {
+                const db = await this.getDB();
+                return new Promise(res => {
+                    const req = db.transaction(store, 'readonly').objectStore(store).get(key);
+                    req.onsuccess = () => res(req.result);
+                    req.onerror = () => res(null);
+                });
+            },
+            async set(store, key, val) {
+                const db = await this.getDB();
+                return new Promise(res => {
+                    const req = db.transaction(store, 'readwrite').objectStore(store).put(val, key);
+                    req.onsuccess = () => res();
+                });
+            }
+        };
+
+        async function init() {
+            try {
+                const cached = await idb.get('cache', 'appData');
+                if (cached && cached.records) appData = cached;
+            } catch(e) {}
+
+            // Ensure statuses exist
+            if (!appData.settings.statuses || appData.settings.statuses.length === 0) {
+                appData.settings.statuses = JSON.parse(JSON.stringify(DEFAULT_STATUSES));
+            }
+            if (typeof appData.settings.globalNotes !== 'string') {
+                appData.settings.globalNotes = "";
+            }
+
+            DOM.filterDate.value = getToday();
+            
+            setupEvents();
+            await loadPersistedHandle();
+            normalizeColumns();
+            updateUI();
+        }
+
+        function normalizeColumns() {
+            if(!appData.settings.columns || appData.settings.columns.length === 0) {
+                appData.settings.columns = JSON.parse(JSON.stringify(BASE_COLUMNS));
+            }
+        }
+
+        function setupEvents() {
+            DOM.btnToggleNotesEdit.addEventListener('click', () => {
+                if (DOM.notesEditArea.style.display === 'block') {
+                    appData.settings.notes = DOM.notesEditArea.value.split('\n').filter(l => l.trim());
+                    DOM.notesEditArea.style.display = 'none';
+                    DOM.notesRendered.style.display = 'block';
+                    DOM.btnToggleNotesEdit.innerHTML = `<span class="material-icons">edit</span> Edit Info`;
+                    triggerAutoSave(); renderNotes();
+                } else {
+                    DOM.notesEditArea.value = appData.settings.notes.join('\n');
+                    DOM.notesRendered.style.display = 'none';
+                    DOM.notesEditArea.style.display = 'block';
+                    DOM.notesEditArea.focus();
+                    DOM.btnToggleNotesEdit.innerHTML = `<span class="material-icons">save</span> Save Info`;
+                }
+            });
+
+            DOM.globalNotesArea.addEventListener('input', (e) => {
+                appData.settings.globalNotes = e.target.value;
+                triggerAutoSave();
+            });
+
+            document.getElementById('btnAddE2E').addEventListener('click', addNewE2E);
+            DOM.filterDate.addEventListener('change', renderTable);
+            
+            document.getElementById('btnClearFilter').addEventListener('click', () => {
+                DOM.filterDate.value = ''; DOM.filterTable.value = ''; renderTable();
+            });
+
+            DOM.filterTable.addEventListener('input', () => renderTable());
+
+            DOM.btnSettings.addEventListener('click', openSettings);
+            DOM.btnCloseSettings.addEventListener('click', applyAndCloseSettings);
+            
+            DOM.btnCreateFile.addEventListener('click', createNewStorageFile);
+            DOM.btnOpenFile.addEventListener('click', openExistingStorageFile);
+            DOM.btnAddColumn.addEventListener('click', addNewColumn);
+            
+            document.getElementById('btnExportJson').addEventListener('click', () => exportJSON(false));
+            document.getElementById('btnBackup').addEventListener('click', () => exportJSON(true));
+
+            DOM.btnSaveTemplate.addEventListener('click', () => {
+                const val = DOM.inputCopyTemplate.value;
+                if(val && !appData.settings.templateHistory.includes(val)){
+                    appData.settings.templateHistory.push(val);
+                    triggerAutoSave(); populateTemplateHistory();
+                    showSnackbar("Template saved", "success");
+                }
+            });
+            DOM.templateHistorySelect.addEventListener('change', e => { if(e.target.value) DOM.inputCopyTemplate.value = e.target.value; });
+            DOM.e2eContainer.addEventListener('input', handleTableInputs);
+            
+            DOM.btnClearData.addEventListener('click', clearDataOnly);
+            DOM.btnFullReset.addEventListener('click', fullReset);
+
+            DOM.saveStatus.addEventListener('click', async () => {
+                if (fileHandle) {
+                    try {
+                        const perm = await fileHandle.requestPermission({ mode: 'readwrite' });
+                        if (perm === 'granted') {
+                            await readFromFileHandle();
+                            updateStatusIndicator(true, "Synced");
+                            updateUI();
+                            showSnackbar("Sync file re-connected", "success");
+                        }
+                    } catch(e) {}
+                }
+            });
+        }
+
+        function extractUrls(text) {
+            if(!text) return [];
+            return text.match(/(https?:\/\/[^\s]+|www\.[^\s]+)/gi) || [];
+        }
+
+        function formatUrl(url) {
+            if(!url) return '';
+            let clean = url.trim();
+            if(!clean.startsWith('http://') && !clean.startsWith('https://')) clean = 'https://' + clean;
+            return clean;
+        }
+
+        function renderNotes() {
+            DOM.notesRendered.innerHTML = appData.settings.notes.length > 0 
+            ? appData.settings.notes.map(note => {
+                const urls = extractUrls(note);
+                const hasUrl = urls.length > 0;
+                return `
+                <div class="note-line">
+                    <div class="note-line-content">
+                        <span class="material-icons" style="font-size:14px; color: var(--primary);">${hasUrl ? 'link' : 'circle'}</span>
+                        <span>${escapeHTML(note)}</span>
+                    </div>
+                    <div class="note-actions">
+                        ${hasUrl ? `<button class="note-btn" onclick="openLink('${escapeHTML(urls[0])}')"><span class="material-icons" style="font-size:12px;">open_in_new</span> Open</button>` : ''}
+                        <button class="icon-btn" onclick="copyText('${escapeHTML(note).replace(/'/g, "\\'")}')" title="Copy"><span class="material-icons" style="font-size:14px;">content_copy</span></button>
+                    </div>
+                </div>`;
+            }).join('') 
+            : '<div style="padding: 4px 6px; color: var(--on-surface-variant); font-style: italic;">No info items found. Click Edit Info to add.</div>';
+
+            DOM.globalNotesArea.value = appData.settings.globalNotes || '';
+        }
+
+        function openLink(url) {
+            const clean = formatUrl(url);
+            if(clean) window.open(clean, '_blank');
+        }
+
+        function renderTable() {
+            let records = appData.records || [];
+            
+            const dateVal = DOM.filterDate.value;
+            if (dateVal) records = records.filter(r => r.date === dateVal);
+            
+            const filterVal = DOM.filterTable.value.toLowerCase();
+            if (filterVal) records = records.filter(r => JSON.stringify(r).toLowerCase().includes(filterVal));
+            
+            if (records.length === 0) {
+                DOM.e2eContainer.innerHTML = `<div style="text-align:center; padding: 40px; color: var(--on-surface-variant);">No records found. Click 'Add E2E Record' to create one.</div>`;
+                return;
+            }
+
+            const cols = appData.settings.columns.filter(c => c.visible !== false);
+            const statuses = appData.settings.statuses || DEFAULT_STATUSES;
+            
+            DOM.e2eContainer.innerHTML = records.map(e2e => {
+                const currentStatus = e2e.status || 'Open';
+                const statusObj = statuses.find(s => s.name.toLowerCase() === currentStatus.toLowerCase()) || statuses[0];
+
+                return `
+                <div class="e2e-card" data-id="${e2e.id}">
+                    <div class="e2e-header" onclick="toggleExpand(this)">
+                        <div class="e2e-title">
+                            <span class="drag-handle" title="Drag to reorder"><span class="material-icons">drag_indicator</span></span>
+                            <span class="material-icons" style="font-size: 18px; color: var(--primary);">folder</span>
+                            
+                            <input type="text" class="e2e-id-input" value="${escapeHTML(e2e.e2eId)}" placeholder="E2E ID..." onclick="event.stopPropagation()">
+                            <button class="icon-btn" onclick="openLink('${escapeHTML(e2e.e2eId)}'); event.stopPropagation();" title="Open Link"><span class="material-icons" style="font-size: 16px;">open_in_new</span></button>
+                            
+                            <input type="text" class="e2e-info-input" value="${escapeHTML(e2e.info || '')}" placeholder="Info..." onclick="event.stopPropagation()">
+                            <button class="icon-btn" onclick="openLink('${escapeHTML(e2e.info || '')}'); event.stopPropagation();" title="Open Link"><span class="material-icons" style="font-size: 16px;">open_in_new</span></button>
+
+                            <input type="date" class="e2e-date-input" value="${escapeHTML(e2e.date)}" onclick="event.stopPropagation()">
+
+                            <select class="e2e-status-select" onchange="updateE2EStatus('${e2e.id}', this.value); event.stopPropagation();" onclick="event.stopPropagation()" style="color: ${statusObj.color}; background-color: ${statusObj.bgColor}; border-color: ${statusObj.color}40;">
+                                ${statuses.map(st => `
+                                    <option value="${escapeHTML(st.name)}" ${currentStatus === st.name ? 'selected' : ''} style="color:${st.color}; background-color:${st.bgColor}">
+                                        ${escapeHTML(st.name)}
+                                    </option>
+                                `).join('')}
+                            </select>
+                        </div>
+                        <div style="display:flex; gap:4px; align-items:center;" onclick="event.stopPropagation()">
+                            <button class="icon-btn" onclick="moveE2E('${e2e.id}', -1)" title="Move E2E Up"><span class="material-icons" style="font-size: 16px;">arrow_upward</span></button>
+                            <button class="icon-btn" onclick="moveE2E('${e2e.id}', 1)" title="Move E2E Down"><span class="material-icons" style="font-size: 16px;">arrow_downward</span></button>
+                            <button class="btn" onclick="copyE2E('${e2e.id}')"><span class="material-icons">content_copy</span> Copy</button>
+                            <button class="icon-btn" onclick="toggleNotes('${e2e.id}')" title="Extra Info"><span class="material-icons">description</span></button>
+                            <button class="icon-btn danger" onclick="deleteE2E('${e2e.id}')"><span class="material-icons">delete</span></button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive e2e-body">
+                        <table>
+                            <thead>
+                                <tr>
+                                    ${cols.map(col => `<th style="width: ${col.width || 120}px" class="align-${col.align || 'left'}">${col.name}<div class="resizer"></div></th>`).join('')}
+                                    <th style="width: 65px;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${(e2e.customers || []).map(c => `
+                                <tr data-cid="${c.id}">
+                                    ${cols.map(col => {
+                                        const val = col.isCustom ? ((c.customFields||{})[col.id] || '') : (c[col.id] || '');
+                                        return `<td><div class="cell-wrapper"><input type="text" class="align-${col.align || 'left'}" data-col="${col.id}" data-custom="${col.isCustom ? 'true' : 'false'}" value="${escapeHTML(val)}"><span class="material-icons cell-copy" onclick="copyCell(this)">content_copy</span></div></td>`;
+                                    }).join('')}
+                                    <td>
+                                        <div class="row-actions">
+                                            <button class="icon-btn" onclick="duplicateRow('${e2e.id}', '${c.id}')"><span class="material-icons">content_copy</span></button>
+                                            <button class="icon-btn danger" onclick="deleteRow('${e2e.id}', '${c.id}')"><span class="material-icons">remove_circle</span></button>
+                                        </div>
+                                    </td>
+                                </tr>`).join('')}
+                                <tr>
+                                    <td colspan="100%" style="text-align: center; padding: 6px; background: #f8f9fa;">
+                                        <button class="btn" onclick="addRow('${e2e.id}')"><span class="material-icons">add</span> Add Customer Row</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="e2e-extra-notes" id="notes-${e2e.id}">
+                        <div style="font-weight: 500; margin-bottom: 4px; color: var(--primary);">Extra Information & Notes</div>
+                        <textarea placeholder="Type notes here...">${escapeHTML(e2e.notes || '')}</textarea>
+                    </div>
+                </div>`;
+            }).join('');
+
+            initE2EDragAndDrop();
+            initColumnResizers();
+        }
+
+        window.updateE2EStatus = function(e2eId, newStatus) {
+            const e2e = appData.records.find(r => r.id === e2eId);
+            if (e2e) {
+                e2e.status = newStatus;
+                triggerAutoSave();
+                renderTable();
+            }
+        };
+
+        window.moveE2E = function(e2eId, dir) {
+            const idx = appData.records.findIndex(r => r.id === e2eId);
+            if (idx === -1) return;
+            const targetIdx = idx + dir;
+            if (targetIdx < 0 || targetIdx >= appData.records.length) return;
+            const temp = appData.records[idx];
+            appData.records[idx] = appData.records[targetIdx];
+            appData.records[targetIdx] = temp;
+            triggerAutoSave();
+            renderTable();
+        };
+
+        function initE2EDragAndDrop() {
+            const cards = document.querySelectorAll('.e2e-card');
+            cards.forEach(card => {
+                const handle = card.querySelector('.drag-handle');
+                if (handle) {
+                    handle.addEventListener('mousedown', () => card.setAttribute('draggable', 'true'));
+                    handle.addEventListener('mouseup', () => card.removeAttribute('draggable'));
+                }
+                card.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', card.dataset.id);
+                    card.style.opacity = '0.5';
+                });
+                card.addEventListener('dragend', () => {
+                    card.removeAttribute('draggable');
+                    card.style.opacity = '1';
+                });
+                card.addEventListener('dragover', (e) => e.preventDefault());
+                card.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    const draggedId = e.dataTransfer.getData('text/plain');
+                    const targetId = card.dataset.id;
+                    if (draggedId && targetId && draggedId !== targetId) {
+                        const draggedIdx = appData.records.findIndex(r => r.id === draggedId);
+                        const targetIdx = appData.records.findIndex(r => r.id === targetId);
+                        if (draggedIdx !== -1 && targetIdx !== -1) {
+                            const item = appData.records.splice(draggedIdx, 1)[0];
+                            appData.records.splice(targetIdx, 0, item);
+                            triggerAutoSave();
+                            renderTable();
+                        }
+                    }
+                });
+            });
+        }
+
+        function initColumnResizers() {
+            const resizers = document.querySelectorAll('.resizer');
+            resizers.forEach((resizer, colIdx) => {
+                let startX, startWidth, th;
+                const onMouseMove = (e) => {
+                    const width = Math.max(60, startWidth + (e.clientX - startX));
+                    th.style.width = width + 'px';
+                    const colId = appData.settings.columns.filter(c => c.visible !== false)[colIdx]?.id;
+                    if (colId) {
+                        const col = appData.settings.columns.find(c => c.id === colId);
+                        if (col) col.width = width;
+                    }
+                };
+                const onMouseUp = () => {
+                    document.removeEventListener('mousemove', onMouseMove);
+                    document.removeEventListener('mouseup', onMouseUp);
+                    resizer.classList.remove('resizing');
+                    triggerAutoSave();
+                };
+                resizer.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    startX = e.clientX;
+                    th = resizer.parentElement;
+                    startWidth = th.offsetWidth;
+                    resizer.classList.add('resizing');
+                    document.addEventListener('mousemove', onMouseMove);
+                    document.addEventListener('mouseup', onMouseUp);
+                });
+            });
+        }
+
+        window.copyCell = function(btn) { copyText(btn.previousElementSibling.value); }
+        window.insertTag = function(tag) { DOM.inputCopyTemplate.value += tag; }
+
+        function openSettings() {
+            DOM.inputProfileName.value = appData.settings.profileName || "";
+            const fs = appData.settings.fontSizes;
+            DOM.fsHeader.value = fs.header; DOM.fsQuick.value = fs.quickCopy; DOM.fsTh.value = fs.tableHeader; DOM.fsTd.value = fs.tableFields; DOM.fsGen.value = fs.general;
+            DOM.inputCopyTemplate.value = appData.settings.copyTemplate || DEFAULT_TEMPLATE;
+            populateTemplateHistory();
+            renderColumnManager();
+            renderStatusManager();
+            DOM.settingsOverlay.classList.add('active');
+        }
+
+        function populateTemplateHistory() {
+            DOM.templateHistorySelect.innerHTML = `<option value="">-- Load a saved template --</option>` + 
+                (appData.settings.templateHistory || []).map(t => `<option value="${escapeHTML(t)}">${escapeHTML(t.substring(0, 50))}...</option>`).join('');
+        }
+
+        function renderColumnManager() {
+            DOM.columnManagerContainer.innerHTML = appData.settings.columns.map((col, idx) => `
+                <div class="col-manager-item">
+                    <button class="icon-btn" onclick="moveCol(${idx}, -1)"><span class="material-icons">arrow_upward</span></button>
+                    <button class="icon-btn" onclick="moveCol(${idx}, 1)"><span class="material-icons">arrow_downward</span></button>
+                    <button class="icon-btn" onclick="toggleColVis('${col.id}')"><span class="material-icons">${col.visible !== false ? 'visibility' : 'visibility_off'}</span></button>
+                    <input type="text" class="form-control" value="${escapeHTML(col.name)}" onchange="updateColName('${col.id}', this.value)">
+                    <div class="align-selector">
+                        <button class="align-btn ${col.align === 'left' || !col.align ? 'active' : ''}" onclick="setColAlign('${col.id}', 'left')">L</button>
+                        <button class="align-btn ${col.align === 'center' ? 'active' : ''}" onclick="setColAlign('${col.id}', 'center')">C</button>
+                        <button class="align-btn ${col.align === 'right' ? 'active' : ''}" onclick="setColAlign('${col.id}', 'right')">R</button>
+                    </div>
+                    ${col.isCustom ? `<button class="icon-btn danger" onclick="deleteCol('${col.id}')"><span class="material-icons">delete</span></button>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function renderStatusManager() {
+            const list = appData.settings.statuses || DEFAULT_STATUSES;
+            DOM.statusManagerContainer.innerHTML = list.map(st => `
+                <div class="status-config-item">
+                    <span class="status-pill-preview" style="color: ${st.color}; background-color: ${st.bgColor}; border-color: ${st.color}40;">${escapeHTML(st.name || 'Status')}</span>
+                    <input type="text" class="form-control" style="width: 130px;" value="${escapeHTML(st.name)}" placeholder="Status Name" onchange="updateStatusName('${st.id}', this.value)">
+                    
+                    <label style="font-size: 10px; font-weight: 500;">Text:
+                        <input type="color" value="${st.color}" onchange="updateStatusColor('${st.id}', 'color', this.value)" style="cursor:pointer; vertical-align:middle;">
+                    </label>
+
+                    <label style="font-size: 10px; font-weight: 500;">BG:
+                        <input type="color" value="${st.bgColor}" onchange="updateStatusColor('${st.id}', 'bgColor', this.value)" style="cursor:pointer; vertical-align:middle;">
+                    </label>
+
+                    <button class="icon-btn danger" onclick="deleteStatusOption('${st.id}')" title="Delete Status"><span class="material-icons">delete</span></button>
+                </div>
+            `).join('');
+        }
+
+        window.updateStatusName = function(id, name) {
+            const st = (appData.settings.statuses || DEFAULT_STATUSES).find(s => s.id === id);
+            if (st) { st.name = name; renderStatusManager(); }
+        };
+
+        window.updateStatusColor = function(id, prop, val) {
+            const st = (appData.settings.statuses || DEFAULT_STATUSES).find(s => s.id === id);
+            if (st) { st[prop] = val; renderStatusManager(); }
+        };
+
+        window.addNewStatusOption = function() {
+            if (!appData.settings.statuses) appData.settings.statuses = JSON.parse(JSON.stringify(DEFAULT_STATUSES));
+            appData.settings.statuses.push({
+                id: 'status_' + Math.random().toString(36).substr(2, 9),
+                name: 'New Status',
+                color: '#1a73e8',
+                bgColor: '#e8f0fe'
+            });
+            renderStatusManager();
+        };
+
+        window.deleteStatusOption = function(id) {
+            if (appData.settings.statuses.length <= 1) {
+                alert("You must keep at least one status option.");
+                return;
+            }
+            appData.settings.statuses = appData.settings.statuses.filter(s => s.id !== id);
+            renderStatusManager();
+        };
+
+        window.moveCol = function(idx, dir) {
+            const target = idx + dir;
+            if(target < 0 || target >= appData.settings.columns.length) return;
+            const temp = appData.settings.columns[idx];
+            appData.settings.columns[idx] = appData.settings.columns[target];
+            appData.settings.columns[target] = temp;
+            renderColumnManager();
+        };
+        window.toggleColVis = function(id) { const c = appData.settings.columns.find(x => x.id === id); if(c) { c.visible = c.visible === false; renderColumnManager(); } };
+        window.updateColName = function(id, name) { const c = appData.settings.columns.find(x => x.id === id); if(c) c.name = name; };
+        window.setColAlign = function(id, align) { const c = appData.settings.columns.find(x => x.id === id); if(c) { c.align = align; renderColumnManager(); } };
+        window.deleteCol = function(id) { appData.settings.columns = appData.settings.columns.filter(x => x.id !== id); renderColumnManager(); };
+        
+        function addNewColumn() {
+            const newId = 'f_' + Math.random().toString(36).substr(2, 9);
+            appData.settings.columns.push({ id: newId, name: 'New Custom Field', visible: true, isCustom: true, width: 130, align: 'left' });
+            renderColumnManager();
+        }
+
+        function cancelSettings() { DOM.settingsOverlay.classList.remove('active'); renderTable(); }
+
+        function applyAndCloseSettings() {
+            DOM.settingsOverlay.classList.remove('active');
+            appData.settings.profileName = DOM.inputProfileName.value.trim();
+            appData.settings.fontSizes = {
+                header: parseInt(DOM.fsHeader.value) || 16, quickCopy: parseInt(DOM.fsQuick.value) || 11,
+                tableHeader: parseInt(DOM.fsTh.value) || 11, tableFields: parseInt(DOM.fsTd.value) || 11, general: parseInt(DOM.fsGen.value) || 12
+            };
+            appData.settings.copyTemplate = DOM.inputCopyTemplate.value || DEFAULT_TEMPLATE;
+            triggerAutoSave(); updateUI();
+        }
+
+        function updateUI() {
+            applyPersonalization(); renderNotes(); renderTable();
+        }
+
+        function applyPersonalization() {
+            DOM.headerAppName.innerText = appData.settings.profileName ? `E2E Data Manager for ${appData.settings.profileName}` : `E2E Data Manager`;
+            const fs = appData.settings.fontSizes;
+            document.documentElement.style.setProperty('--fs-header', `${fs.header}px`);
+            document.documentElement.style.setProperty('--fs-quick-copy', `${fs.quickCopy}px`);
+            document.documentElement.style.setProperty('--fs-table-header', `${fs.tableHeader}px`);
+            document.documentElement.style.setProperty('--fs-table-fields', `${fs.tableFields}px`);
+            document.documentElement.style.setProperty('--fs-general', `${fs.general}px`);
+        }
+
+        function addNewE2E() {
+            appData.records.unshift({ id: 'e2e_' + Math.random().toString(36).substr(2, 9), date: getToday(), e2eId: '', info: '', status: 'Open', notes: '', customers: [{ id: 'c_' + Math.random().toString(36).substr(2, 9), customFields: {} }] });
+            DOM.filterDate.value = getToday(); DOM.filterTable.value = '';
+            triggerAutoSave(); renderTable();
+        }
+
+        window.addRow = function(e2eId) { const e2e = appData.records.find(r => r.id === e2eId); if(e2e) { e2e.customers.push({ id: 'c_' + Math.random().toString(36).substr(2, 9), customFields: {} }); triggerAutoSave(); renderTable(); } };
+        window.duplicateRow = function(e2eId, cid) { const e2e = appData.records.find(r => r.id === e2eId); if(e2e) { const idx = e2e.customers.findIndex(c => c.id === cid); const cloned = JSON.parse(JSON.stringify(e2e.customers[idx])); cloned.id = 'c_' + Math.random().toString(36).substr(2, 9); e2e.customers.splice(idx + 1, 0, cloned); triggerAutoSave(); renderTable(); } };
+        window.deleteRow = function(e2eId, cid) { const e2e = appData.records.find(r => r.id === e2eId); if(e2e) { e2e.customers = e2e.customers.filter(c => c.id !== cid); triggerAutoSave(); renderTable(); } };
+        window.deleteE2E = function(e2eId) { if(confirm("Delete this record?")) { appData.records = appData.records.filter(r => r.id !== e2eId); triggerAutoSave(); renderTable(); } };
+
+        function handleTableInputs(e) {
+            const target = e.target; const card = target.closest('.e2e-card'); if(!card) return;
+            const e2e = appData.records.find(r => r.id === card.dataset.id); if(!e2e) return;
+            
+            if (target.classList.contains('e2e-id-input')) e2e.e2eId = target.value;
+            else if (target.classList.contains('e2e-info-input')) e2e.info = target.value;
+            else if (target.classList.contains('e2e-date-input')) e2e.date = target.value;
+            else if (target.tagName === 'TEXTAREA' && target.closest('.e2e-extra-notes')) e2e.notes = target.value;
+            else if (target.tagName === 'INPUT' && target.closest('tr')) {
+                const cust = e2e.customers.find(c => c.id === target.closest('tr').dataset.cid);
+                if (cust) {
+                    const colId = target.dataset.col;
+                    const isCustom = target.dataset.custom === 'true';
+                    if (isCustom) { cust.customFields = cust.customFields || {}; cust.customFields[colId] = target.value; }
+                    else { cust[colId] = target.value; }
+                }
+            }
+            triggerAutoSave();
+        }
+
+        window.toggleExpand = function(el) { if(event.target.tagName === 'INPUT' || event.target.tagName === 'SELECT' || event.target.closest('button')) return; const body = el.nextElementSibling; body.style.display = body.style.display === 'none' ? 'block' : 'none'; };
+        window.toggleNotes = function(id) { document.getElementById(`notes-${id}`).classList.toggle('open'); };
+
+        window.copyE2E = async function(e2eId) {
+            const e2e = appData.records.find(r => r.id === e2eId); if(!e2e) return;
+            const cols = appData.settings.columns.filter(c => c.visible !== false);
+            let mdTable = `|${cols.map(c => `*${c.name}*`).join('|')}|\n`;
+
+            e2e.customers.forEach(c => {
+                const row = cols.map(col => {
+                    const val = col.isCustom ? ((c.customFields||{})[col.id] || ' ') : (c[col.id] || ' ');
+                    return val.toString().trim() || ' ';
+                });
+                mdTable += `|${row.join('|')}|\n`;
+            });
+
+            let finalOutput = (appData.settings.copyTemplate || DEFAULT_TEMPLATE)
+                .replace(/{E2E_ID}/g, e2e.e2eId || '')
+                .replace(/{INFO}/g, e2e.info || '')
+                .replace(/{STATUS}/g, e2e.status || 'Open')
+                .replace(/{DATE}/g, formatDateToDDMMYYYY(e2e.date))
+                .replace(/{TABLE}/g, mdTable.trim());
+                
+            await copyText(finalOutput);
+        };
+
+        function formatDateToDDMMYYYY(d) { if(!d) return ''; const p = d.split('-'); return p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : d; }
+
+        async function copyText(text) {
+            try { await navigator.clipboard.writeText(text); showSnackbar("Copied", "success"); } 
+            catch (e) { showSnackbar("Copy failed", "error"); }
+        }
+
+        function clearDataOnly() { if(confirm("Clear records and Quick Notes?")) { appData.records = []; appData.settings.notes = []; appData.settings.globalNotes = ""; triggerAutoSave(); updateUI(); DOM.settingsOverlay.classList.remove('active'); } }
+        async function fullReset() { if(confirm("Reset all settings and data?")) { appData = JSON.parse(JSON.stringify(defaultData)); fileHandle = null; await idb.set('config', 'fileHandle', null); await idb.set('cache', 'appData', appData); updateUI(); showSnackbar("Full reset complete", "success"); DOM.settingsOverlay.classList.remove('active'); } }
+
+        async function loadPersistedHandle() {
+            try {
+                const handle = await idb.get('config', 'fileHandle');
+                if (handle) {
+                    fileHandle = handle;
+                    DOM.storagePathInfo.innerText = `Synced to: ${fileHandle.name}`;
+                    const perm = await handle.queryPermission({ mode: 'readwrite' });
+                    if (perm === 'granted') {
+                        await readFromFileHandle();
+                        updateStatusIndicator(true, `Synced (${fileHandle.name})`);
+                    } else {
+                        updateStatusIndicator(false, `Click to connect ${fileHandle.name}`);
+                    }
+                }
+            } catch(e) {}
+        }
+
+        async function createNewStorageFile() {
+            try {
+                fileHandle = await window.showSaveFilePicker({ suggestedName: 'E2E_Data.json', types: [{ description: 'JSON', accept: {'application/json': ['.json']} }] });
+                await idb.set('config', 'fileHandle', fileHandle); await saveToFileHandle();
+                DOM.storagePathInfo.innerText = `Synced to: ${fileHandle.name}`; updateStatusIndicator(true, `Synced (${fileHandle.name})`); showSnackbar("File linked", "success");
+            } catch(e) {}
+        }
+
+        async function openExistingStorageFile() {
+            try {
+                const [handle] = await window.showOpenFilePicker({ types: [{ description: 'JSON', accept: {'application/json': ['.json']} }] });
+                fileHandle = handle; await idb.set('config', 'fileHandle', fileHandle); await readFromFileHandle();
+                DOM.storagePathInfo.innerText = `Synced to: ${fileHandle.name}`; updateStatusIndicator(true, `Synced (${fileHandle.name})`); updateUI(); showSnackbar("Data loaded", "success");
+            } catch(e) {}
+        }
+
+        async function readFromFileHandle() {
+            if (!fileHandle) return;
+            try {
+                const file = await fileHandle.getFile(); const text = await file.text();
+                if (text) { const p = JSON.parse(text); if(p.settings) { appData = p; idb.set('cache', 'appData', appData); } }
+            } catch(e) {}
+        }
+
+        async function saveToFileHandle() {
+            if (!fileHandle) return; updateStatusIndicator(false, "Syncing...");
+            try { const w = await fileHandle.createWritable(); await w.write(JSON.stringify(appData, null, 2)); await w.close(); updateStatusIndicator(true, `Synced (${fileHandle.name})`); } 
+            catch (e) { updateStatusIndicator(false, "Save Failed", true); }
+        }
+
+        function triggerAutoSave() {
+            idb.set('cache', 'appData', appData);
+            if (!fileHandle) { updateStatusIndicator(false, "Saved locally"); return; }
+            clearTimeout(saveTimeout); saveTimeout = setTimeout(saveToFileHandle, 1000);
+        }
+
+        function updateStatusIndicator(isSuccess, text, isError = false) {
+            DOM.saveStatus.className = `status-indicator ${isSuccess ? 'success' : isError ? '' : 'warning'}`;
+            DOM.saveStatus.innerHTML = `<span class="material-icons" style="font-size: 14px;">${isSuccess ? 'cloud_done' : isError ? 'error' : 'cloud_sync'}</span> ${text}`;
+        }
+
+        function exportJSON(isBackup) {
+            const dataStr = JSON.stringify(appData, null, 2);
+            const blob = new Blob([dataStr], { type: "application/json" });
+            const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url;
+            const now = new Date(); const ts = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+            a.download = isBackup ? `TestData_Backup_${ts}.json` : "TestData.json"; a.click(); URL.revokeObjectURL(url);
+        }
+
+        function escapeHTML(s) { return typeof s === 'string' ? s.replace(/[&<>'"]/g, t => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[t]||t)) : ''; }
+        function showSnackbar(m, type="info") {
+            const sb = document.getElementById('snackbar'); document.getElementById('snackbarText').innerText = m;
+            const icon = document.getElementById('snackbarIcon');
+            icon.innerText = type === 'success' ? 'check_circle' : type === 'error' ? 'error' : 'info';
+            icon.style.color = type === 'success' ? 'var(--success)' : type === 'error' ? 'var(--danger)' : '#fff';
+            sb.classList.add('show'); setTimeout(() => sb.classList.remove('show'), 2000);
+        }
+
+        init();
+    </script>
+</body>
+</html>
